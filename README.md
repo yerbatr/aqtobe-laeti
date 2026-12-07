@@ -47,6 +47,42 @@ npm run test
 
 The build uses relative asset paths (`base: './'`), so `dist/` can be hosted from any static host or subfolder, such as GitHub Pages, Netlify or a museum intranet server.
 
+## Deployment
+
+The site is static: `npm run build` writes everything to `dist/`, with relative asset paths (`base: './'`). Any static host works without a server or API keys.
+
+### GitHub Pages (set up in this repository)
+
+`.github/workflows/deploy.yml` builds, tests and publishes `dist/` on every push to `main`. You can also start it by hand from the Actions tab (**Deploy to GitHub Pages → Run workflow**).
+
+One-time setup:
+
+1. On GitHub, open **Settings → Pages**.
+2. Under **Build and deployment → Source**, choose **GitHub Actions**.
+
+After the next push to `main`, the site is published at `https://<owner>.github.io/<repository>/`. For this repository that is https://yerbatr.github.io/aqtobe-laeti/.
+
+`.github/workflows/ci.yml` runs the unit tests and the production build on every pull request.
+
+### Other static hosts
+
+Build:
+
+```bash
+npm ci
+```
+
+```bash
+npm run build
+```
+
+Then upload the contents of `dist/`. For Netlify, Vercel or Cloudflare Pages, set the build command to `npm run build` and the output directory to `dist`.
+
+### Before a public release
+
+- Have a specialist review the exhibit texts in `src/data/locationContent.ts` (see `IMPLEMENTATION_STATUS.md`).
+- Check the site on the devices visitors will use. On weak GPUs, the **Low** quality setting turns off shadows and animation.
+
 ## Using the world
 
 | Action | Mouse / keyboard | Touch |
