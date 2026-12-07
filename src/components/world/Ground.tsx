@@ -13,9 +13,9 @@ function buildTerrain() {
   const colors = new Float32Array((nx + 1) * (nz + 1) * 3)
   const uvs = new Float32Array((nx + 1) * (nz + 1) * 2)
   const indices: number[] = []
-  const town = new THREE.Color('#f3e6d0')
-  const steppe = new THREE.Color('#d3cfa2')
-  const damp = new THREE.Color('#a8957a')
+  const town = new THREE.Color('#ead6b4')
+  const steppe = new THREE.Color('#ddc8a0')
+  const damp = new THREE.Color('#b09a74')
   const bed = new THREE.Color('#6f6450')
   const c = new THREE.Color()
   let i = 0
@@ -31,7 +31,7 @@ function buildTerrain() {
       const wet = smoothstep(RIVER.width / 2 + 5, RIVER.width / 2 + 0.5, d)
       const under = smoothstep(RIVER.width / 2, RIVER.width / 2 - 1.5, d)
       const patch = 0.5 + 0.5 * Math.sin(x * 0.31 + Math.sin(z * 0.23) * 2) * Math.cos(z * 0.27)
-      c.copy(town).lerp(steppe, open * (0.55 + 0.45 * patch))
+      c.copy(town).lerp(steppe, open * (0.4 + 0.4 * patch))
       c.lerp(damp, wet * 0.75).lerp(bed, under)
       colors.set([c.r, c.g, c.b], i * 3)
       i++
@@ -116,13 +116,17 @@ export function Ground() {
   const skirt = useMemo(buildSkirt, [])
   const cuts = useMemo(buildRiverCuts, [])
   const mats = useMemo(() => {
-    const soil = tex.ground.map.clone()
-    soil.repeat.set(0.4, 0.9)
+    // Polished timber sides, grain running horizontally like a display case.
+    const wood = tex.timber.map.clone()
+    wood.center.set(0.5, 0.5)
+    wood.rotation = Math.PI / 2
+    wood.repeat.set(0.6, 0.25)
     return {
-      ground: new THREE.MeshStandardMaterial({ map: tex.ground.map, bumpMap: tex.ground.bump, bumpScale: 1.2, vertexColors: true, roughness: 1 }),
-      skirt: new THREE.MeshStandardMaterial({ map: soil, color: '#a88a68', roughness: 1, side: THREE.DoubleSide }),
+      ground: new THREE.MeshStandardMaterial({ map: tex.ground.map, bumpMap: tex.ground.bump, bumpScale: 1.4, vertexColors: true, roughness: 1 }),
+      skirt: new THREE.MeshStandardMaterial({ map: wood, color: '#a8754e', roughness: 0.55, side: THREE.DoubleSide }),
       cut: new THREE.MeshStandardMaterial({ color: '#3d7570', roughness: 0.3, side: THREE.DoubleSide }),
       frame: new THREE.MeshStandardMaterial({ color: '#4a3324', roughness: 0.55, metalness: 0.05 }),
+      rim: new THREE.MeshStandardMaterial({ map: wood, color: '#8a5a38', roughness: 0.5 }),
     }
   }, [tex])
   useEffect(
@@ -138,9 +142,27 @@ export function Ground() {
   const D = WORLD.maxZ - WORLD.minZ
   const frameH = 0.7
   const frameY = -WORLD.plinthDepth - frameH / 2 + 0.25
+  const cx = (WORLD.minX + WORLD.maxX) / 2
+  const cz = (WORLD.minZ + WORLD.maxZ) / 2
+  const rimW = 0.5
+  const rimH = 0.55
+  const rimY = 0.22 - rimH / 2
   return (
     <group>
       <mesh geometry={terrain} material={mats.ground} receiveShadow />
+      {/* Raised timber lip around the board, as on the museum model. */}
+      <mesh material={mats.rim} position={[cx, rimY, WORLD.maxZ + rimW / 2]} castShadow receiveShadow>
+        <boxGeometry args={[W + rimW * 2, rimH, rimW]} />
+      </mesh>
+      <mesh material={mats.rim} position={[cx, rimY, WORLD.minZ - rimW / 2]} castShadow receiveShadow>
+        <boxGeometry args={[W + rimW * 2, rimH, rimW]} />
+      </mesh>
+      <mesh material={mats.rim} position={[WORLD.minX - rimW / 2, rimY, cz]} castShadow receiveShadow>
+        <boxGeometry args={[rimW, rimH, D]} />
+      </mesh>
+      <mesh material={mats.rim} position={[WORLD.maxX + rimW / 2, rimY, cz]} castShadow receiveShadow>
+        <boxGeometry args={[rimW, rimH, D]} />
+      </mesh>
       <mesh geometry={skirt} material={mats.skirt} />
       <mesh geometry={cuts} material={mats.cut} />
       {/* Walnut display base */}

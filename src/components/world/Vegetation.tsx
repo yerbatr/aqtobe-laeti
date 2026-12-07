@@ -98,11 +98,15 @@ export function Vegetation() {
     const solid = new THREE.MeshStandardMaterial({ roughness: 0.92 })
     const stone = new THREE.MeshStandardMaterial({ roughness: 1, flatShading: true })
     const trunk = new THREE.CylinderGeometry(0.1, 0.17, 2.2, 7).translate(0, 1.1, 0)
-    const canopyParts = [0, 1, 2, 3].map((i) => {
+    // Airy canopy of many small leaf clumps (like the model-maker's foliage on the reference).
+    const leafRand = mulberry32(404)
+    const canopyParts = Array.from({ length: 11 }, (_, i) => {
       const g = foliageBlob(400 + i)
-      const a = (i / 4) * Math.PI * 2
-      g.scale(i === 0 ? 1.2 : 0.9, i === 0 ? 1.0 : 0.8, i === 0 ? 1.2 : 0.9)
-      g.translate(i === 0 ? 0 : Math.cos(a) * 0.8, 2.7 + (i % 2) * 0.35, i === 0 ? 0 : Math.sin(a) * 0.8)
+      const a = leafRand() * Math.PI * 2
+      const r = i === 0 ? 0 : 0.45 + leafRand() * 0.75
+      const s = 0.42 + leafRand() * 0.22
+      g.scale(s, s * 0.8, s)
+      g.translate(Math.cos(a) * r, 2.35 + leafRand() * 0.9, Math.sin(a) * r)
       return g
     })
     return {
@@ -111,7 +115,7 @@ export function Vegetation() {
       stone,
       shrub: foliageBlob(301),
       tuft: bladeTuft(9, 0.45, 0.9, 11, '#6f6a3c', '#c9c48a'),
-      reed: bladeTuft(9, 1.7, 0.35, 12, '#5d6b34', '#b6b46c', '#6b4a2b'),
+      reed: bladeTuft(11, 1.9, 0.35, 12, '#4d6a2c', '#b4bb62'),
       rock: rockGeometry(),
       trunk,
       canopy: mergeGeometries(canopyParts)!,
@@ -127,12 +131,12 @@ export function Vegetation() {
   const sets = useMemo(() => {
     const n = (v: number) => Math.round(v * density)
     return {
-      shrubs: scatter(n(240), 'open', 101, [0.25, 0.6]),
+      shrubs: scatter(n(260), 'open', 101, [0.25, 0.55]),
       tufts: [...clumps(n(150), 5, 1.3, 'open', 102, [0.6, 1.2]), ...clumps(n(70), 4, 1.0, 'land', 108, [0.45, 0.85])],
-      reeds: clumps(n(130), 7, 1.4, 'bank', 103, [0.7, 1.15]),
+      reeds: clumps(n(260), 9, 1.3, 'bank', 103, [0.85, 1.35]),
       shoreRocks: scatter(n(90), 'shore', 104, [0.12, 0.35]),
       rocks: scatter(n(90), 'open', 105, [0.15, 0.5]),
-      trees: [...scatter(n(14), 'shore', 106, [0.9, 1.3]), ...scatter(n(16), 'open', 107, [0.8, 1.2])],
+      trees: [...scatter(n(5), 'shore', 106, [0.8, 1.05]), ...scatter(n(9), 'open', 107, [0.75, 1.0])],
     }
   }, [density])
 
@@ -140,11 +144,11 @@ export function Vegetation() {
     <group>
       <InstancedSet items={sets.shrubs} geometry={assets.shrub} material={assets.solid} palette={['#7f8a5a', '#8d9466', '#6f7b4c', '#9a9a6e']} squash={0.7} yOffset={0.35} />
       <InstancedSet items={sets.tufts} geometry={assets.tuft} material={assets.plant} palette={['#ffffff', '#f2ead0', '#e2e6c8']} shadows={false} />
-      <InstancedSet items={sets.reeds} geometry={assets.reed} material={assets.plant} palette={['#ffffff', '#efe6c4', '#d8dcb0']} shadows={false} />
+      <InstancedSet items={sets.reeds} geometry={assets.reed} material={assets.plant} palette={['#ffffff', '#e6e2b4', '#cfd8a4', '#efe0a8']} shadows={false} />
       <InstancedSet items={sets.shoreRocks} geometry={assets.rock} material={assets.stone} palette={['#b5ab98', '#9d9584', '#c4baa5']} yOffset={0.05} />
       <InstancedSet items={sets.rocks} geometry={assets.rock} material={assets.stone} palette={['#b9ae99', '#a59b88', '#cdbfa6']} yOffset={0.05} />
       <InstancedSet items={sets.trees} geometry={assets.trunk} material={assets.solid} palette={['#5b4330', '#6a4e36']} />
-      <InstancedSet items={sets.trees} geometry={assets.canopy} material={assets.solid} palette={['#6d7d44', '#7c8a50', '#5f7040', '#889457']} />
+      <InstancedSet items={sets.trees} geometry={assets.canopy} material={assets.solid} palette={['#76843f', '#83904a', '#6a7a3c', '#8f9752']} />
     </group>
   )
 }

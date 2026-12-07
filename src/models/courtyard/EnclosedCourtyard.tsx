@@ -35,11 +35,12 @@ export function tree(b: Builder, x: number, z: number, height: number, seed: num
     const a = (i / 3) * Math.PI * 2 + rand()
     b.beam('timberDark', [x, height * 0.5, z], [x + Math.cos(a) * 0.9, height * 0.78, z + Math.sin(a) * 0.9], 0.07, 6)
   }
-  for (let i = 0; i < 5; i++) {
+  // Many small leaf clumps give an open, airy crown.
+  for (let i = 0; i < 10; i++) {
     const a = rand() * Math.PI * 2
-    const r = i === 0 ? 0 : 0.7 + rand() * 0.5
-    const s = (i === 0 ? 1.0 : 0.7 + rand() * 0.25) * (height / 4)
-    b.add('foliage', foliageBlob(seed * 10 + i, 2), [x + Math.cos(a) * r, height * 0.82 + rand() * 0.5, z + Math.sin(a) * r], undefined, [s, s * 0.85, s])
+    const r = i === 0 ? 0 : 0.4 + rand() * 0.75
+    const s = (0.42 + rand() * 0.2) * (height / 4)
+    b.add('foliage', foliageBlob(seed * 10 + i, 1), [x + Math.cos(a) * r, height * 0.72 + rand() * 0.75, z + Math.sin(a) * r], undefined, [s, s * 0.82, s])
   }
 }
 
