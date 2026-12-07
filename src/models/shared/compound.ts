@@ -116,6 +116,8 @@ export function compoundWalls(b: Builder, def: CompoundDef, seed: number) {
   const [cx, cz] = def.center
   const hw = def.size[0] / 2
   const hd = def.size[1] / 2
+  // Beaten-earth yard floor inside the walls.
+  b.box('yardEarth', [cx, -0.02, cz], [def.size[0] - t, 0.06, def.size[1] - t], { bevel: 0.02 })
   for (const [x, z] of [
     [cx - hw, cz - hd],
     [cx + hw, cz - hd],

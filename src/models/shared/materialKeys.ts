@@ -2,6 +2,7 @@
 export const MATERIAL_KEYS = [
   'adobe',
   'adobeWarm',
+  'yardEarth',
   'mudbrick',
   'blockWall',
   'domePlaster',
