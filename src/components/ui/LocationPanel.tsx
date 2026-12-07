@@ -30,7 +30,7 @@ export function LocationPanel() {
   const onTour = tour.active && TOUR_STOPS[tour.index]?.locationId === id
 
   return (
-    <article className="loc-panel panel" aria-labelledby="loc-panel-title" key={id}>
+    <article className="loc-panel panel" aria-labelledby="loc-panel-title">
       <div className="panel-grip" aria-hidden />
       <header className="loc-panel-head">
         <div className="kicker">
@@ -42,7 +42,8 @@ export function LocationPanel() {
           <X size={17} />
         </button>
       </header>
-      <div className="loc-panel-body" ref={body}>
+      {/* Keyed by location so the text cross-fades when moving between places, while the panel stays put. */}
+      <div className="loc-panel-body" ref={body} key={id}>
         <h2 id="loc-panel-title" ref={heading} className="loc-title">
           {c.name[lang]}
         </h2>
