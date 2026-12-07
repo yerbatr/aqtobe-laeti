@@ -11,12 +11,14 @@ export interface QualityProfile {
   /** Point lights inside forges and kilns. */
   fireLights: boolean
   antialias: boolean
+  /** Miniature (tilt-shift) blur at the top and bottom of the view, like a macro photo of a model. */
+  tiltShift: boolean
 }
 
 export const QUALITY_PROFILES: Record<Quality, QualityProfile> = {
-  low: { dpr: [0.75, 1], shadows: false, shadowMapSize: 512, density: 0.4, animate: false, fireLights: false, antialias: false },
-  medium: { dpr: [1, 1.5], shadows: true, shadowMapSize: 1024, density: 0.7, animate: true, fireLights: true, antialias: true },
-  high: { dpr: [1, 2], shadows: true, shadowMapSize: 2048, density: 1, animate: true, fireLights: true, antialias: true },
+  low: { dpr: [0.75, 1], shadows: false, shadowMapSize: 512, density: 0.4, animate: false, fireLights: false, antialias: false, tiltShift: false },
+  medium: { dpr: [1, 1.5], shadows: true, shadowMapSize: 1024, density: 0.7, animate: true, fireLights: true, antialias: true, tiltShift: false },
+  high: { dpr: [1, 2], shadows: true, shadowMapSize: 2048, density: 1, animate: true, fireLights: true, antialias: true, tiltShift: true },
 }
 
 export function prefersReducedMotion() {
