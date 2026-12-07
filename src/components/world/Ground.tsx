@@ -28,7 +28,7 @@ function buildTerrain() {
       uvs.set([x, z], i * 2)
       const open = openLandMask(x, z)
       const d = Math.abs(riverOffset(x, z))
-      const wet = smoothstep(RIVER.width / 2 + 5, RIVER.width / 2 + 0.5, d)
+      const wet = smoothstep(RIVER.width / 2 + 1.8, RIVER.width / 2 + 0.2, d)
       const under = smoothstep(RIVER.width / 2, RIVER.width / 2 - 1.5, d)
       const patch = 0.5 + 0.5 * Math.sin(x * 0.31 + Math.sin(z * 0.23) * 2) * Math.cos(z * 0.27)
       c.copy(town).lerp(steppe, open * (0.4 + 0.4 * patch))

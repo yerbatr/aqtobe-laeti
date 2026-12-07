@@ -6,7 +6,7 @@ import { clamp, smoothstep } from './math'
  */
 export const WORLD = {
   minX: -33,
-  maxX: 38.5,
+  maxX: 36.5,
   minZ: -23.5,
   maxZ: 22.5,
   /** Depth of the diorama plinth below the ground surface. */
@@ -14,14 +14,14 @@ export const WORLD = {
 } as const
 
 export const RIVER = {
-  width: 8,
+  width: 6.2,
   waterLevel: -0.3,
   bedDepth: -0.95,
 } as const
 
 /** Centre line of the river (x as a function of z). Gentle meanders. */
 export function riverCenterX(z: number) {
-  return 32 + 0.6 * Math.sin(z * 0.09 + 0.4) + 0.3 * Math.sin(z * 0.21 + 1.1)
+  return 30.2 + 0.35 * Math.sin(z * 0.09 + 0.4) + 0.2 * Math.sin(z * 0.21 + 1.1)
 }
 
 /** Signed distance (in X) from the river centre line; negative = town side. */
@@ -53,7 +53,7 @@ export function terrainHeight(x: number, z: number) {
   // River channel: short sloping banks down to the bed.
   const d = Math.abs(riverOffset(x, z))
   const half = RIVER.width / 2
-  const channel = smoothstep(half + 2.2, half - 1.4, d)
+  const channel = smoothstep(half + 0.9, half - 0.7, d)
   h = h * (1 - channel) + RIVER.bedDepth * channel
   return h
 }

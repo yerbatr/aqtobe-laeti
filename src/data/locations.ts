@@ -77,7 +77,7 @@ const P: Record<LocationId, [number, number]> = {
   pottery: [-22, 3],
   residence: [-5.85, 15.2],
   courtyard: [14.85, 15.2],
-  river: [27.8, -2.3],
+  river: [26.8, -2.3],
 }
 
 const view = (id: LocationId, local: Vec3, distance: number, azimuth: number, elevation: number) =>
@@ -202,7 +202,7 @@ export const LOCATIONS: LocationDef[] = [
 export const LOCATION_BY_ID = Object.fromEntries(LOCATIONS.map((l) => [l.id, l])) as Record<LocationId, LocationDef>
 
 /** Whole-settlement overview. */
-export const HOME_VIEW: CameraView = orbitView([-5.6, 0, 0.8], 99, 3, 44)
+export const HOME_VIEW: CameraView = orbitView([-6.4, 0, 0.8], 97, 3, 44)
 
 export function detailWorldPosition(loc: LocationDef, d: LocationDetail): Vec3 {
   return at(loc.id, loc.position, d.anchor)
