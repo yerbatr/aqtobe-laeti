@@ -53,14 +53,14 @@ The site is static: `npm run build` writes everything to `dist/`, with relative 
 
 ### GitHub Pages (set up in this repository)
 
-`.github/workflows/deploy.yml` builds, tests and publishes `dist/` on every push to `main`. You can also start it by hand from the Actions tab (**Deploy to GitHub Pages → Run workflow**).
+`.github/workflows/deploy.yml` builds, tests and publishes `dist/` to GitHub Pages. It runs only when started by hand from the Actions tab (**Deploy to GitHub Pages → Run workflow**), so nothing is published until you choose to.
 
 One-time setup:
 
 1. On GitHub, open **Settings → Pages**.
 2. Under **Build and deployment → Source**, choose **GitHub Actions**.
 
-After the next push to `main`, the site is published at `https://<owner>.github.io/<repository>/`. For this repository that is https://yerbatr.github.io/aqtobe-laeti/.
+Then run the workflow. The site is published at `https://<owner>.github.io/<repository>/`. For this repository that is https://yerbatr.github.io/aqtobe-laeti/.
 
 `.github/workflows/ci.yml` runs the unit tests and the production build on every pull request.
 
