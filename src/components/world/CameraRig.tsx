@@ -49,6 +49,23 @@ export function CameraRig() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  // Development aid: place the camera exactly (used to compare renders with the
+  // reference photographs from the same viewpoint). Not included in production builds.
+  useEffect(() => {
+    if (!import.meta.env.DEV) return
+    const w = window as unknown as { __setView?: (p: [number, number, number], t: [number, number, number]) => void }
+    w.__setView = (p, t) => {
+      goal.current = null
+      camera.position.set(...p)
+      controls.current?.target.set(...t)
+      controls.current?.update()
+      invalidate()
+    }
+    return () => {
+      delete w.__setView
+    }
+  }, [camera, invalidate])
+
   useEffect(() => {
     const apply = (req: CameraRequest) => {
       const v = fitView(resolve(req), size.width / size.height, req.kind === 'home')
