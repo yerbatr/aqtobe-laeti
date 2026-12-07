@@ -30,7 +30,7 @@ export function Lighting() {
         ref={sun}
         color="#ffcfb2"
         intensity={3.2}
-        position={[-40, 36, 22]}
+        position={[-44, 32, 16]}
         castShadow={profile.shadows}
         shadow-bias={-0.0003}
         shadow-normalBias={0.035}
