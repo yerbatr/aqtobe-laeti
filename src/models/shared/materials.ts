@@ -18,6 +18,8 @@ function create(): MaterialMap {
   return {
     adobe: bumped(t.adobe, '#e6cbb0', 2.2),
     adobeWarm: bumped(t.adobe, '#dcbb9c', 2),
+    // Trodden, darker earth of the enclosed yards (streets stay paler).
+    yardEarth: bumped(t.ground, '#d0b190', 1.6),
     mudbrick: bumped(t.mudbrick, '#e9ceb3', 2.6),
     blockWall: bumped(t.blocks, '#eed8c2', 3.4),
     domePlaster: bumped(t.adobe, '#f3dfc4', 1.1),

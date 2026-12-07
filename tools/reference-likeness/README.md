@@ -20,7 +20,15 @@ Measures how close the scene's colours are to the reference diorama photo.
    python3 -I tools/reference-likeness/likeness.py path/to/reference-top.jpg /tmp/ours-top.png
    ```
 
-The script reports the mean CIE Lab colour of the town and of the river strip and their ΔE76 distance from the reference. It also reports the overlap of the town's Lab colour histograms, where 1.0 means identical. As a rough guide, ΔE under about 3–4 is hard to tell apart at a glance.
+For layout, compare where things sit on the board:
+
+```bash
+python3 -I tools/reference-likeness/layout.py path/to/reference-top.jpg /tmp/ours-top.png
+```
+
+It fits a homography from eight compound corners, projected through the known render camera, to the same corners marked on the photo, and reports the fit error. It then warps the render onto the photo and compares mean colour cell by cell over a 12 × 8 grid (ΔE76). The same score is printed for a deliberately shifted and a mirrored alignment as controls. The aligned score should be clearly lower than both.
+
+The colour script reports the mean CIE Lab colour of the town and of the river strip and their ΔE76 distance from the reference. It also reports the overlap of the town's Lab colour histograms, where 1.0 means identical. As a rough guide, ΔE under about 3–4 is hard to tell apart at a glance.
 
 Results when the current palette was tuned against the top-view reference photo:
 
