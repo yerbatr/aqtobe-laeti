@@ -24,24 +24,24 @@ export function Lighting() {
 
   return (
     <>
-      <hemisphereLight args={['#fff3dc', '#8f7457', 1.15]} />
-      <ambientLight intensity={0.18} color="#ffe9cc" />
+      <hemisphereLight args={['#ffe9d6', '#8a6a4e', 0.85]} />
+      <ambientLight intensity={0.16} color="#ffe2b8" />
       <directionalLight
         ref={sun}
-        color="#ffe2b8"
-        intensity={2.6}
-        position={[-34, 46, 30]}
+        color="#ffcfb2"
+        intensity={3.2}
+        position={[-40, 36, 22]}
         castShadow={profile.shadows}
         shadow-bias={-0.0003}
         shadow-normalBias={0.035}
-        shadow-camera-left={-60}
-        shadow-camera-right={60}
-        shadow-camera-top={52}
-        shadow-camera-bottom={-52}
+        shadow-camera-left={-48}
+        shadow-camera-right={48}
+        shadow-camera-top={40}
+        shadow-camera-bottom={-40}
         shadow-camera-near={5}
         shadow-camera-far={150}
       />
-      <directionalLight color="#cfe0f0" intensity={0.35} position={[30, 20, -40]} />
+      <directionalLight color="#d8e2ea" intensity={0.28} position={[30, 20, -40]} />
       <Environment resolution={64} frames={1}>
         <Lightformer intensity={1.6} color="#fff1d8" position={[0, 6, -9]} scale={[14, 6, 1]} />
         <Lightformer intensity={0.9} color="#ffd9a8" position={[-9, 2, 4]} rotation-y={Math.PI / 2} scale={[10, 3, 1]} />

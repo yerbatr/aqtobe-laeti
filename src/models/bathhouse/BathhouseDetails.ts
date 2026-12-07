@@ -55,7 +55,7 @@ export function buildBathhouseDetails(b: Builder) {
   b.box('textileBlue', [0.2, 0.75, 5.9], [1.1, 0.5, 0.02])
   b.box('textileRed', [1.2, 0.8, 5.9], [0.5, 0.42, 0.02])
 
-  // Fuel for the furnace, stacked outside the east wall.
-  firewood(b, [8.4, -0.05, -3.2], Math.PI / 2, 2.2, 3, 12)
-  firewood(b, [8.4, -0.05, -0.6], Math.PI / 2, 1.6, 2, 13)
+  // Fuel for the furnace, stacked in the side yard.
+  firewood(b, [-8.2, -0.05, -2.6], Math.PI / 2, 2.2, 3, 12)
+  firewood(b, [-8.2, -0.05, 0.2], Math.PI / 2, 1.6, 2, 13)
 }

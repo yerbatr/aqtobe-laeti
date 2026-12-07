@@ -61,6 +61,21 @@ button {
   inset: 0;
   touch-action: none;
 }
+.tilt-shift {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(2.4px);
+  backdrop-filter: blur(2.4px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.55) 16%, transparent 34%, transparent 74%, rgba(0, 0, 0, 0.6) 90%, #000 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.55) 16%, transparent 34%, transparent 74%, rgba(0, 0, 0, 0.6) 90%, #000 100%);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .tilt-shift {
+    display: none;
+  }
+}
 .ui-layer {
   position: absolute;
   inset: 0;

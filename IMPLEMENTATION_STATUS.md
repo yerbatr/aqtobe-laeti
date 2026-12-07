@@ -15,7 +15,9 @@ _Last updated: 2026-12-07 (MVP v0.2.0)_
 - [x] Residential house: flat earthen roof, porch with awning, household props
 - [x] Enclosed courtyard: wall, timber gate (one leaf ajar), dwelling, shade canopy, tandyr, tree
 - [x] Zhaiyq river: animated water, reeds, timber landing, boat, net rack
-- [x] Settlement context: background houses, compounds, sheds, gardens, well, instanced vegetation and rocks, chimney smoke
+- [x] Layout traced from the reference diorama (`references/`): walled courtyard compounds in three rows (blacksmith, jewellery and bathhouse along the north; pottery, two household compounds and a market street in the middle; residence and enclosed courtyard in the south), the Zhaiyq along the east edge, and a low boundary wall in the north
+- [x] Reference look: chunky hand-moulded clay-block compound walls with timber gates, pale plastered bath domes pierced by light holes, salmon fired brick, warm sandy ground with cracked crust, golden light, and a timber-framed display board
+- [x] Settlement life: painted-miniature townspeople (smith, jewellers, potter, market traders, passers-by), a pack donkey, chickens, a market stall with a cloth awning, side houses, lean-tos and canopies, trees, shrubs and dense riverside reeds
 - [x] Hotspots and panels: 7 numbered markers, clickable buildings with hover and selection rings, an exhibit panel for each place (KZ/RU names, description, features, materials, "view closer" detail callouts)
 - [x] Translations: Kazakh, Russian and English. All text lives in dictionaries, and `<html lang>` follows the selected language
 - [x] Guided tour: 7 stops, autoplay with pause, previous/next, a progress bar and dots, keyboard arrows
@@ -29,6 +31,7 @@ _Last updated: 2026-12-07 (MVP v0.2.0)_
 
 - **Not archaeological documentation.** The layout, dimensions, building types and objects are illustrative assumptions guided by concept art. The descriptions are deliberately cautious and contain no citations. A specialist should review them before public release.
 - Visual references are generated concept art, not survey drawings.
+- Figures are simple static miniatures (no animation), as on a physical museum model.
 - Interiors are open-front cutaways. Visitors cannot walk inside, and there is no first-person mode.
 - There are no people or animals.
 - Water and smoke are stylised: there are no reflections or refraction, and the smoke is sprite-based.

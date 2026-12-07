@@ -3,22 +3,23 @@ import { Built, useBuilt } from '../shared/Built'
 import { CutawayRoof } from '../shared/Cutaway'
 import { Fire } from '../shared/Fire'
 import { archWall, post, thatchRoof, wall } from '../shared/parts'
-import { basket, pot, potCluster, shelves, table } from '../shared/props'
+import { basket, bench, pot, potCluster, shelves, table } from '../shared/props'
 
-const KILN = { x: 2.5, z: -1.1, r: 1.25 }
+/** Beehive kiln standing in the yard, in front of the workshop (as on the reference model). */
+const KILN = { x: -2.6, z: 5.6, r: 1.45 }
 
 function kiln(b: Builder) {
   const { x, z, r } = KILN
-  b.cylinder('adobeWarm', [x, 0.3, z], r * 1.02, r * 1.1, 0.6, { segments: 22 })
-  b.sphere('adobeWarm', [x, 0.6, z], r, { scale: [1, 0.95, 1], widthSegments: 26, heightSegments: 12 })
-  b.cylinder('adobe', [x, 0.6 + r * 0.95, z], 0.2, 0.26, 0.14, { segments: 12 })
-  b.cylinder('void', [x, 0.66 + r * 0.95, z], 0.13, 0.13, 0.04, { segments: 12 })
+  b.cylinder('domePlaster', [x, 0.3, z], r * 1.02, r * 1.1, 0.6, { segments: 22 })
+  b.sphere('domePlaster', [x, 0.6, z], r, { scale: [1, 1.05, 1], widthSegments: 26, heightSegments: 12 })
+  b.cylinder('domePlaster', [x, 0.6 + r * 1.05, z], 0.2, 0.26, 0.14, { segments: 12 })
+  b.cylinder('void', [x, 0.66 + r * 1.05, z], 0.13, 0.13, 0.04, { segments: 12 })
   // Stoking mouth: a small arched opening in a thickened collar, with live embers.
-  archWall(b, 'adobe', [x, 0, z + r * 0.92], 0, { width: 1.1, height: 1.05, depth: 0.42, openW: 0.55, springH: 0.42 })
+  archWall(b, 'domePlaster', [x, 0, z + r * 0.92], 0, { width: 1.1, height: 1.05, depth: 0.42, openW: 0.55, springH: 0.42 })
   b.box('void', [x, 0.45, z + r * 0.78], [0.55, 0.8, 0.06])
   b.box('ember', [x, 0.14, z + r * 0.86], [0.42, 0.08, 0.3])
   // A few vessels stacked beside the kiln, waiting for firing.
-  potCluster(b, [x + 1.3, 0, z + 1.2], 5, 51, 0.5)
+  potCluster(b, [x - 0.4, 0, z + 2.3], 5, 51, 0.5)
 }
 
 function wheel(b: Builder, x: number, z: number) {
@@ -42,18 +43,28 @@ function buildPottery(b: Builder) {
   kiln(b)
   shelves(b, [-2.1, 0, -2.55], 0, 2.6, 1.95, 3, 9)
   shelves(b, [-3.85, 0, -0.6], Math.PI / 2, 1.8, 1.6, 3, 10)
-  wheel(b, -0.4, 0.9)
-  table(b, [0.95, 0, 1.6], 0.15, 1.3, 0.6, 0.72)
-  for (let i = 0; i < 4; i++) pot(b, i % 2 ? 'bowl' : 'jug', [0.55 + i * 0.27, 0.76, 1.6 + (i % 2) * 0.12], 0.75, 'clayBuff')
+  shelves(b, [2.2, 0, -2.55], 0, 3.2, 1.95, 3, 11)
+  wheel(b, 0.4, 6.9)
+  table(b, [1.9, 0, 1.6], 0.15, 1.3, 0.6, 0.72)
+  for (let i = 0; i < 4; i++) pot(b, i % 2 ? 'bowl' : 'jug', [1.5 + i * 0.27, 0.76, 1.6 + (i % 2) * 0.12], 0.75, 'clayBuff')
+  // Rows of freshly thrown vessels drying in the sun along the east side of the yard.
+  for (let row = 0; row < 3; row++)
+    for (let i = 0; i < 7; i++) {
+      const kind = row === 1 ? 'jar' : i % 2 ? 'jug' : 'jar'
+      pot(b, kind, [4.2 + row * 0.75, 0, 3.6 + i * 0.72], 0.85 + ((i + row) % 3) * 0.08, (i + row) % 4 === 0 ? 'clayBuff' : 'clay')
+    }
+  // Low drying bench with bowls in front of the shed.
+  bench(b, [0.9, 0, 4.3], 0, 2.2, 0.4)
+  for (let i = 0; i < 5; i++) pot(b, 'bowl', [0.0 + i * 0.45, 0.4, 4.3], 0.8, i % 2 ? 'clayBuff' : 'clay')
   // Raw clay heap, water trough and drying vessels in the yard.
   b.sphere('clayBuff', [-2.7, 0, 1.6], 0.55, { scale: [1.2, 0.55, 1], widthSegments: 14, heightSegments: 6 })
   b.box('timberDark', [-1.6, 0.18, 2.4], [1.2, 0.34, 0.45], { bevel: 0.03, grain: 'x' })
   b.box('glaze', [-1.6, 0.33, 2.4], [1.05, 0.04, 0.32])
   potCluster(b, [-3.3, 0, 3.2], 6, 52, 0.7, true)
-  potCluster(b, [1.9, 0, 3.4], 6, 53, 0.8)
-  pot(b, 'khum', [4.0, 0, 2.6], 1.05)
-  pot(b, 'khum', [4.5, 0, 1.9], 0.9, 'clayBuff')
-  basket(b, [3.6, 0, 1.2], 0.3, 0.34, 'clayBuff')
+  potCluster(b, [1.2, 0, 3.4], 6, 53, 0.8)
+  pot(b, 'khum', [3.6, 0, 2.5], 1.05)
+  pot(b, 'khum', [3.2, 0, 1.6], 0.9, 'clayBuff')
+  basket(b, [3.6, 0, 0.9], 0.3, 0.34, 'clayBuff')
 }
 
 /** 04 — Pottery workshop (Қыш шеберханасы). */

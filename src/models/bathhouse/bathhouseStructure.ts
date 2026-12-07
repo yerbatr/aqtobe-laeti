@@ -1,17 +1,14 @@
 import * as THREE from 'three'
 import type { Builder } from '../../utils/builder'
-import { archWall, wall, wallSlot } from '../shared/parts'
+import { archWall, wallSlot } from '../shared/parts'
 
 /**
  * Bathhouse shell — local coordinates, origin at the compound centre, front = +Z.
- * Compound 15 × 13 m. Dimensions are composition assumptions, not survey data.
+ * Footprint 15 × 13 m inside an 18.7 × 16.7 m walled compound. Dimensions are composition assumptions, not survey data.
  */
 export const BATH = {
   w: 15,
   d: 13,
-  perimeterH: 1.45,
-  perimeterT: 0.45,
-  gateX: -4,
   hall: { x0: -6.6, x1: 0.4, z0: -6, z1: -0.4, h: 3.0 },
   room: { x0: 0.4, x1: 6.6, z0: -6, z1: -0.7, h: 2.7 },
   vestibule: { x0: -6.6, x1: -1.4, z0: -0.4, z1: 3.6, h: 2.5 },
@@ -22,15 +19,6 @@ export const BATH = {
 } as const
 
 const DOME_SQUASH = 0.82
-
-/** Brick wall run with a neat projecting coping course (no adobe-style weathering). */
-function brickRun(b: Builder, from: [number, number], to: [number, number], h: number, t: number) {
-  wall(b, 'brick', from, to, h, t, { weathered: false, bevel: 0.03 })
-  const dx = to[0] - from[0]
-  const dz = to[1] - from[1]
-  const len = Math.hypot(dx, dz)
-  b.box('brickDark', [(from[0] + to[0]) / 2, h + 0.06, (from[1] + to[1]) / 2], [len + 0.08, 0.12, t + 0.1], { rot: -Math.atan2(dz, dx), bevel: 0.02 })
-}
 
 function block(b: Builder, r: { x0: number; x1: number; z0: number; z1: number; h: number }) {
   const w = r.x1 - r.x0
@@ -51,61 +39,35 @@ function block(b: Builder, r: { x0: number; x1: number; z0: number; z1: number; 
   b.box('brickDark', [cx, r.h * 0.55, cz], [w + 0.06, 0.1, d + 0.06], { bevel: 0.02 })
 }
 
-function dome(b: Builder, x: number, z: number, y: number, r: number, vents: number, seed: number) {
-  // Drum, dome shell and a lantern-less crown ring.
+function dome(b: Builder, x: number, z: number, y: number, r: number, ring: number, seed: number) {
+  // Brick drum, then a lime-plastered shell (pale, as on the reference model).
   b.cylinder('brickDark', [x, y - 0.18, z], r + 0.12, r + 0.18, 0.36, { segments: 28 })
-  b.sphere('brick', [x, y, z], r, { scale: [1, DOME_SQUASH, 1], widthSegments: 32, heightSegments: 14 })
-  b.cylinder('brickDark', [x, y + r * DOME_SQUASH - 0.03, z], 0.34, 0.42, 0.12, { segments: 16 })
-  // Circular steam vents with raised brick rims, in two staggered rings.
-  for (let i = 0; i < vents; i++) {
-    const ring = i % 2
-    const elev = (ring ? 62 : 44) * (Math.PI / 180)
-    const az = (i / vents) * Math.PI * 2 + seed
+  b.sphere('domePlaster', [x, y, z], r, { scale: [1, DOME_SQUASH, 1], widthSegments: 32, heightSegments: 14 })
+  // Light/steam holes: one at the crown and a ring around it, with a second
+  // looser ring lower down — the pierced-dome pattern of Central Asian baths.
+  const hole = (elevDeg: number, az: number, size: number) => {
+    const elev = (elevDeg * Math.PI) / 180
     const nx = Math.cos(elev) * Math.cos(az)
     const ny = Math.sin(elev)
     const nz = Math.cos(elev) * Math.sin(az)
+    const n = new THREE.Vector3(nx, ny / DOME_SQUASH, nz).normalize()
+    const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), n)
     const px = x + nx * r
     const py = y + ny * r * DOME_SQUASH
     const pz = z + nz * r
-    // Orient a Y-up cylinder along the ellipsoid's surface normal.
-    const n = new THREE.Vector3(nx, ny / DOME_SQUASH, nz).normalize()
-    const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), n)
-    b.cylinder('brickDark', [px, py, pz], 0.2, 0.24, 0.12, { rot: q, segments: 12 })
-    b.cylinder('void', [px + n.x * 0.03, py + n.y * 0.03, pz + n.z * 0.03], 0.13, 0.13, 0.12, { rot: q, segments: 12 })
+    b.cylinder('domePlaster', [px, py, pz], size + 0.06, size + 0.09, 0.08, { rot: q, segments: 12 })
+    b.cylinder('void', [px + n.x * 0.02, py + n.y * 0.02, pz + n.z * 0.02], size, size, 0.09, { rot: q, segments: 12 })
   }
+  hole(90, 0, 0.2)
+  for (let i = 0; i < ring; i++) hole(58, (i / ring) * Math.PI * 2 + seed, 0.17)
 }
 
 export function buildBathhouseStructure(b: Builder) {
-  const { w, d, perimeterH: ph, perimeterT: pt } = BATH
-  const x0 = -w / 2
-  const x1 = w / 2
-  const z0 = -d / 2
-  const z1 = d / 2
+  const { w, d } = BATH
 
-  // Brick-paved compound floor on a low plinth.
-  b.box('brickFloor', [0, -0.12, 0], [w + 0.7, 0.36, d + 0.7], { bevel: 0.05 })
-
-  // Perimeter wall with gate gap and corner piers.
-  brickRun(b, [x0 - pt / 2, z0], [x1 + pt / 2, z0], ph, pt)
-  brickRun(b, [x0, z0 + pt / 2], [x0, z1 - pt / 2], ph, pt)
-  brickRun(b, [x1, z0 + pt / 2], [x1, z1 - pt / 2], ph, pt)
-  const gateHalf = 1.25
-  brickRun(b, [x0 - pt / 2, z1], [BATH.gateX - gateHalf, z1], ph, pt)
-  brickRun(b, [BATH.gateX + gateHalf, z1], [x1 + pt / 2, z1], ph, pt)
-  for (const [px, pz] of [
-    [x0, z0],
-    [x1, z0],
-    [x0, z1],
-    [x1, z1],
-    [BATH.gateX - gateHalf - 0.2, z1],
-    [BATH.gateX + gateHalf + 0.2, z1],
-  ]) {
-    b.box('brick', [px, (ph + 0.5) / 2 - 0.15, pz], [0.7, ph + 0.5, 0.7], { bevel: 0.04 })
-    b.box('brickDark', [px, ph + 0.42, pz], [0.82, 0.14, 0.82], { bevel: 0.03 })
-  }
-  // Small square openings in the perimeter wall.
-  for (const sx of [-1.5, 2.5, 5.5]) wallSlot(b, [sx, 0.95, z1 + pt / 2 + 0.01], 0, 0.24, 0.24)
-  for (const sz of [-3.5, 0.5, 3.5]) wallSlot(b, [x1 + pt / 2 + 0.01, 0.95, sz], Math.PI / 2, 0.24, 0.24)
+  // Brick paving under the bathhouse and its pool court (the compound wall
+  // around it is shared with the rest of the town, see shared/compound.ts).
+  b.box('brickFloor', [0, -0.08, -0.85], [w - 0.6, 0.26, d - 1.7], { bevel: 0.05 })
 
   // Domed hall, cutaway bathing room and vestibule.
   block(b, BATH.hall)

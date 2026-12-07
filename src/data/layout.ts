@@ -1,6 +1,7 @@
 /**
- * Settlement layout: street network and the secondary (non-interactive)
- * buildings that make the seven modules read as one town.
+ * Settlement layout, traced from the reference diorama (top view): walled
+ * courtyard compounds in three rows, a market street in the middle and the
+ * Zhaiyq along the eastern edge. Metres; +X east, +Z south.
  */
 export interface PathDef {
   points: [number, number][]
@@ -8,48 +9,70 @@ export interface PathDef {
 }
 
 export const PATHS: PathDef[] = [
-  // Main street (north row), running east to the river landing.
-  { points: [[-48, -6.5], [-36, -6], [-22, -6.6], [-8, -5.8], [4, -6.2], [16, -5.6], [26, -4.6], [30.5, -4]], width: 3.6 },
-  // Southern street (south row).
-  { points: [[-48, 20.5], [-34, 20], [-20, 20.8], [-6, 20.2], [6, 20.8], [18, 20.2], [26, 19]], width: 3.2 },
-  // North–south lane through the centre, continuing out of town.
-  { points: [[-1.5, -40], [-1.8, -28], [-1.2, -16], [-2, -6], [-1.5, 6], [-2.2, 20.5], [-1.4, 32], [-2, 40]], width: 3 },
-  // Spurs to the module entrances.
-  { points: [[-25, -6.4], [-25, -12.5]], width: 2.2 },
-  { points: [[-10.6, -6], [-10.6, -13]], width: 2 },
-  { points: [[11, -5.8], [11, -9.5]], width: 2.4 },
-  { points: [[-26, 20.6], [-26, 13]], width: 2.2 },
-  { points: [[-11.8, 20.4], [-11.8, 13.5]], width: 2 },
-  { points: [[7.5, 20.6], [7.5, 16]], width: 2.6 },
-  // Lane west of the pottery to the outer gardens.
-  { points: [[-36, -6], [-37, 4], [-36.5, 20]], width: 2 },
+  // Market street in front of the northern row, running east to the river landing.
+  { points: [[-13.2, -2.1], [-4, -1.8], [6, -2.2], [16, -1.9], [24.5, -0.9], [27.5, -0.6]], width: 4.4 },
+  // Lane between the pottery and the central houses, down to the southern edge.
+  { points: [[-12.9, -2.5], [-12.8, 6], [-13, 14], [-12.7, 22.5]], width: 2.6 },
+  // Lane between the residence and the enclosed courtyard.
+  { points: [[2.7, 8], [2.8, 15], [2.6, 22.5]], width: 2 },
+  // Footpath into the open land in the south-west corner.
+  { points: [[-12.9, 12.5], [-17, 14.2], [-22, 17.2], [-27, 19.4], [-33, 20.8]], width: 1.5 },
 ]
 
-export interface FillerDef {
-  kind: 'house' | 'compound' | 'shed'
-  position: [number, number]
-  size: [number, number]
-  rotationY: number
-  seed: number
+export type Side = 'n' | 's' | 'e' | 'w'
+
+export interface GateDef {
+  side: Side
+  /** Offset along the side from its midpoint (x for n/s, z for e/w). */
+  at: number
+  width: number
+  /** Leave the opening without door leaves (e.g. the bathhouse portal). */
+  open?: boolean
 }
 
-export const FILLERS: FillerDef[] = [
-  { kind: 'house', position: [-38, -18], size: [6, 5], rotationY: 0, seed: 1 },
-  { kind: 'compound', position: [-42.5, 10], size: [7, 8], rotationY: 0, seed: 2 },
-  { kind: 'house', position: [22.5, 9.5], size: [6, 5], rotationY: 0, seed: 3 },
-  { kind: 'shed', position: [-18, -27], size: [4.5, 3.5], rotationY: 0.1, seed: 4 },
-  { kind: 'house', position: [6, -28], size: [5.5, 4.5], rotationY: -0.08, seed: 5 },
-  { kind: 'shed', position: [-30, 29], size: [4, 3.5], rotationY: 0, seed: 6 },
-  { kind: 'house', position: [10, 30], size: [6, 5], rotationY: 0.06, seed: 7 },
-  { kind: 'compound', position: [-14, 31], size: [9, 7], rotationY: 0, seed: 8 },
+export interface CompoundDef {
+  id: string
+  center: [number, number]
+  size: [number, number]
+  gates: GateDef[]
+  height?: number
+}
+
+/**
+ * Walled compounds. Ids that match a location id hold that module; the others
+ * are ordinary households filled by the background builder.
+ */
+export const COMPOUNDS: CompoundDef[] = [
+  { id: 'blacksmith', center: [-19, -12.4], size: [16, 15.3], gates: [{ side: 's', at: 3.4, width: 1.6 }] },
+  {
+    id: 'jewelry',
+    center: [-2.5, -12.3],
+    size: [14.9, 15.1],
+    gates: [
+      { side: 's', at: -5.6, width: 1.4 },
+      { side: 's', at: 3.6, width: 1.4 },
+    ],
+  },
+  { id: 'bathhouse', center: [15.6, -10.1], size: [18.7, 16.7], gates: [{ side: 's', at: -2.4, width: 2.4, open: true }] },
+  { id: 'pottery', center: [-22, 3], size: [15.1, 14.8], gates: [{ side: 's', at: 5.1, width: 1.5 }] },
+  {
+    id: 'houses-centre',
+    center: [-2, 5],
+    size: [18.5, 8.1],
+    gates: [
+      { side: 'n', at: -1.2, width: 1.3 },
+      { side: 'n', at: 7.6, width: 1.3 },
+    ],
+  },
+  { id: 'houses-east', center: [16.3, 4.7], size: [15.1, 7.7], gates: [{ side: 'n', at: 2.6, width: 1.3 }] },
+  { id: 'residence', center: [-5.85, 15.2], size: [14.4, 11.6], gates: [{ side: 's', at: -0.65, width: 1.5 }] },
+  { id: 'courtyard', center: [14.85, 15.2], size: [21.6, 11.6], gates: [{ side: 's', at: 0.5, width: 2.6 }] },
 ]
 
-/** Small cultivated plots outside the core. */
-export const GARDENS: { position: [number, number]; size: [number, number] }[] = [
-  { position: [-41, -30], size: [9, 6] },
-  { position: [22, 31], size: [8, 6] },
-  { position: [-41, 30], size: [7, 6] },
-]
+export const COMPOUND_BY_ID = Object.fromEntries(COMPOUNDS.map((c) => [c.id, c])) as Record<string, CompoundDef>
 
-/** Village well in the central square. */
-export const WELL_POSITION: [number, number] = [-5.5, -9.6]
+/** Low boundary wall along the northern edge of the town. */
+export const PERIMETER = { z: -21.9, x0: -27.5, x1: 25, height: 1.15, gaps: [-10.6, 5.6] }
+
+/** Market stall with a cloth awning on the street. */
+export const STALL: { position: [number, number]; rotationY: number } = { position: [-6.6, -2.4], rotationY: 0 }

@@ -69,7 +69,9 @@ export function Settlement() {
         const Model = MODELS[loc.id]
         return (
           <Selectable key={loc.id} loc={loc}>
-            <Model />
+            <group position={[loc.inner[0], 0, loc.inner[1]]}>
+              <Model />
+            </group>
           </Selectable>
         )
       })}
