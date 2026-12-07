@@ -6,7 +6,6 @@ import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import { HOME_VIEW, LOCATION_BY_ID, type CameraView } from '../../data/locations'
 import { useWorld, type CameraRequest } from '../../store/worldStore'
 import { cameraTelemetry, prefersReducedMotion } from '../../utils/performance'
-import { planFlight, sampleFlight, type Flight } from '../../utils/flight'
 import { clampToWorld } from '../../utils/terrain'
 
 /** Pull the camera back on narrow (portrait) screens so the view still fits. */
@@ -36,7 +35,7 @@ function resolve(req: CameraRequest): CameraView {
 export function CameraRig() {
   const controls = useRef<OrbitControlsImpl>(null)
   const { camera, size, invalidate } = useThree()
-  const flight = useRef<{ plan: Flight; elapsed: number } | null>(null)
+  const goal = useRef<{ position: THREE.Vector3; target: THREE.Vector3 } | null>(null)
   const reduced = useRef(prefersReducedMotion())
   // Vertical view offset (px) that lifts the focus above the mobile bottom sheet.
   const offset = useRef(0)
@@ -56,7 +55,7 @@ export function CameraRig() {
     if (!import.meta.env.DEV) return
     const w = window as unknown as { __setView?: (p: [number, number, number], t: [number, number, number]) => void }
     w.__setView = (p, t) => {
-      flight.current = null
+      goal.current = null
       camera.position.set(...p)
       controls.current?.target.set(...t)
       controls.current?.update()
@@ -70,17 +69,7 @@ export function CameraRig() {
   useEffect(() => {
     const apply = (req: CameraRequest) => {
       const v = fitView(resolve(req), size.width / size.height, req.kind === 'home')
-      const c = controls.current
-      const to = new THREE.Vector3(...v.position)
-      const toTarget = new THREE.Vector3(...v.target)
-      if (!c || reduced.current) {
-        camera.position.copy(to)
-        c?.target.copy(toTarget)
-        flight.current = null
-      } else {
-        // Start from wherever the camera is now (even mid-flight) for a seamless hand-over.
-        flight.current = { plan: planFlight(camera.position, c.target, to, toTarget), elapsed: 0 }
-      }
+      goal.current = { position: new THREE.Vector3(...v.position), target: new THREE.Vector3(...v.target) }
       invalidate()
     }
     return useWorld.subscribe((s, prev) => {
@@ -92,7 +81,7 @@ export function CameraRig() {
   useEffect(() => {
     const c = controls.current
     if (!c) return
-    const cancel = () => (flight.current = null)
+    const cancel = () => (goal.current = null)
     c.addEventListener('start', cancel)
     return () => c.removeEventListener('start', cancel)
   }, [])
@@ -109,19 +98,19 @@ export function CameraRig() {
       else cam.setViewOffset(width, height, 0, offset.current, width, height)
       invalidate()
     }
-    const f = flight.current
-    if (f) {
-      // Clamp the step so a hidden tab or a dropped frame does not jump the flight.
-      f.elapsed += Math.min(delta, 1 / 20)
-      const t = Math.min(1, f.elapsed / f.plan.duration)
-      sampleFlight(f.plan, t, camera.position, c.target)
-      if (t >= 1) flight.current = null
+    const g = goal.current
+    if (g) {
+      const k = reduced.current ? 1 : 1 - Math.exp(-Math.min(delta, 1 / 20) * 3.2)
+      camera.position.lerp(g.position, k)
+      c.target.lerp(g.target, k)
+      if (camera.position.distanceToSquared(g.position) < 0.0025 && c.target.distanceToSquared(g.target) < 0.0025) goal.current = null
       invalidate()
     }
     // Keep the orbit pivot over the model.
     const [x, z] = clampToWorld(c.target.x, c.target.z, 2)
     if (x !== c.target.x || z !== c.target.z) c.target.set(x, c.target.y, z)
     if (c.target.y < 0) c.target.y = 0
+    camera.lookAt(c.target)
     cameraTelemetry.x = camera.position.x
     cameraTelemetry.z = camera.position.z
     cameraTelemetry.tx = c.target.x

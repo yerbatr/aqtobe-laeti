@@ -55,7 +55,7 @@ const STORAGE_KEY = 'aktobe-laeti:prefs'
 function loadPrefs(): { lang: Lang; quality: Quality; labels: boolean } {
   const fallback = {
     lang: 'kk' as Lang,
-    quality: (typeof window !== 'undefined' && window.matchMedia?.('(max-width: 760px)').matches ? 'medium' : 'high') as Quality,
+    quality: 'medium' as Quality,
     // Name labels crowd small screens; numbers alone are shown there by default.
     labels: !(typeof window !== 'undefined' && window.matchMedia?.('(max-width: 760px)').matches),
   }

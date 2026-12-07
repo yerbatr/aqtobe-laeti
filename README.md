@@ -51,18 +51,11 @@ The build uses relative asset paths (`base: './'`), so `dist/` can be hosted fro
 
 The site is static: `npm run build` writes everything to `dist/`, with relative asset paths (`base: './'`). Any static host works without a server or API keys.
 
-### GitHub Pages (set up in this repository)
+### Cloudflare Pages
 
-`.github/workflows/deploy.yml` builds, tests and publishes `dist/` to GitHub Pages. It runs only when started by hand from the Actions tab (**Deploy to GitHub Pages → Run workflow**), so nothing is published until you choose to.
+Connect this GitHub repository to Cloudflare Pages and set the production branch to `main`, the build command to `npm run build`, and the output directory to `dist`. The project requires Node.js 20 or newer; set `NODE_VERSION` to `22` in the Cloudflare build environment if needed.
 
-One-time setup:
-
-1. On GitHub, open **Settings → Pages**.
-2. Under **Build and deployment → Source**, choose **GitHub Actions**.
-
-Then run the workflow. The site is published at `https://<owner>.github.io/<repository>/`. For this repository that is https://yerbatr.github.io/aqtobe-laeti/.
-
-`.github/workflows/ci.yml` runs the unit tests and the production build on every pull request.
+`.github/workflows/ci.yml` remains enabled to run the unit tests and production build on pull requests and pushes to `main`.
 
 ### Other static hosts
 

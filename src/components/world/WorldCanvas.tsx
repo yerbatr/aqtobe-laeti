@@ -38,10 +38,10 @@ export function WorldCanvas() {
     <>
       <Canvas
         className="world-canvas"
-        shadows={{ type: THREE.PCFSoftShadowMap }}
+        shadows={profile.shadows ? { type: THREE.PCFSoftShadowMap } : false}
         dpr={profile.dpr}
         frameloop={profile.animate ? 'always' : 'demand'}
-        gl={{ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: false }}
+        gl={{ antialias: profile.antialias, powerPreference: 'high-performance', preserveDrawingBuffer: false }}
         camera={{ fov: 38, near: 0.3, far: 420, position: [20, 60, 80] }}
         onPointerMissed={() => useWorld.getState().setHovered(null)}
         events={overlaySafeEvents}
