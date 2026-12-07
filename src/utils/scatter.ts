@@ -24,7 +24,7 @@ const BLOCKERS: Rect[] = [
   ...COMPOUNDS.map((c) => ({ x: c.center[0], z: c.center[1], hw: c.size[0] / 2 + 0.7, hd: c.size[1] / 2 + 0.7 })),
   // Market stall and the river landing deck.
   { x: STALL.position[0], z: STALL.position[1], hw: 3, hd: 2.4 },
-  { x: 27.9, z: -1, hw: 3.8, hd: 1.4 },
+  { x: 27, z: -1, hw: 3.8, hd: 1.4 },
 ]
 
 function distToSegment(px: number, pz: number, ax: number, az: number, bx: number, bz: number) {
@@ -55,7 +55,8 @@ function accept(zone: Zone, x: number, z: number, rand: () => number) {
   if (x < WORLD.minX + 0.6 || x > WORLD.maxX - 0.6 || z < WORLD.minZ + 0.6 || z > WORLD.maxZ - 0.6) return false
   const d = Math.abs(riverOffset(x, z))
   const half = RIVER.width / 2
-  if (zone === 'bank') return d > half - 1.4 && d < half + 2.4 && !blocked(x, z)
+  // Reeds fringe both banks: a little into the water and a short way up the bank.
+  if (zone === 'bank') return d > half - 0.7 && d < half + 1.2 && !blocked(x, z)
   if (zone === 'shore') return d > half - 0.6 && d < half + 4.5 && !blocked(x, z)
   if (d < half + 1.2) return false
   if (blocked(x, z) || onPath(x, z)) return false

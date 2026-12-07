@@ -115,7 +115,7 @@ export function Vegetation() {
       stone,
       shrub: foliageBlob(301),
       tuft: bladeTuft(9, 0.45, 0.9, 11, '#6f6a3c', '#c9c48a'),
-      reed: bladeTuft(11, 1.9, 0.35, 12, '#66682f', '#cbb86c'),
+      reed: bladeTuft(11, 1.9, 0.35, 12, '#5f6f33', '#cfc579'),
       rock: rockGeometry(),
       trunk,
       canopy: mergeGeometries(canopyParts)!,
@@ -131,9 +131,9 @@ export function Vegetation() {
   const sets = useMemo(() => {
     const n = (v: number) => Math.round(v * density)
     return {
-      shrubs: scatter(n(260), 'open', 101, [0.25, 0.55]),
+      shrubs: scatter(n(340), 'open', 101, [0.25, 0.55]),
       tufts: [...clumps(n(150), 5, 1.3, 'open', 102, [0.6, 1.2]), ...clumps(n(170), 4, 0.9, 'land', 108, [0.45, 0.85])],
-      reeds: clumps(n(260), 9, 1.3, 'bank', 103, [0.85, 1.35]),
+      reeds: clumps(n(330), 12, 0.9, 'bank', 103, [0.85, 1.35]),
       shoreRocks: scatter(n(90), 'shore', 104, [0.12, 0.35]),
       rocks: scatter(n(90), 'open', 105, [0.15, 0.5]),
       trees: [...scatter(n(5), 'shore', 106, [0.8, 1.05]), ...scatter(n(9), 'open', 107, [0.75, 1.0])],
@@ -144,7 +144,7 @@ export function Vegetation() {
     <group>
       <InstancedSet items={sets.shrubs} geometry={assets.shrub} material={assets.solid} palette={['#7f8a5a', '#8d9466', '#6f7b4c', '#9a9a6e']} squash={0.7} yOffset={0.35} />
       <InstancedSet items={sets.tufts} geometry={assets.tuft} material={assets.plant} palette={['#ffffff', '#f2ead0', '#e2e6c8']} shadows={false} />
-      <InstancedSet items={sets.reeds} geometry={assets.reed} material={assets.plant} palette={['#ffffff', '#efe2b8', '#dcd6a4', '#f2deb0']} shadows={false} />
+      <InstancedSet items={sets.reeds} geometry={assets.reed} material={assets.plant} palette={['#ffffff', '#dfe2a8', '#c8d494', '#f2deb0']} shadows={false} />
       <InstancedSet items={sets.shoreRocks} geometry={assets.rock} material={assets.stone} palette={['#b5ab98', '#9d9584', '#c4baa5']} yOffset={0.05} />
       <InstancedSet items={sets.rocks} geometry={assets.rock} material={assets.stone} palette={['#b9ae99', '#a59b88', '#cdbfa6']} yOffset={0.05} />
       <InstancedSet items={sets.trees} geometry={assets.trunk} material={assets.solid} palette={['#5b4330', '#6a4e36']} />
