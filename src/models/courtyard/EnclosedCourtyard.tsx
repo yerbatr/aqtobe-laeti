@@ -4,7 +4,7 @@ import { mulberry32 } from '../../utils/math'
 import { Built, useBuilt } from '../shared/Built'
 import { poleRoof, post } from '../shared/parts'
 import { bench, firewood, pot, potCluster, rug, table, tandyr } from '../shared/props'
-import { dwelling } from '../residence/ResidentialHouse'
+import { openRoom } from '../shared/rooms'
 
 const W = 13
 const D = 11.5
@@ -49,7 +49,8 @@ function buildCourtyard(b: Builder) {
   // shared compound (data/layout.ts → courtyard), so they match the rest of town.
   b.box('adobeWarm', [0, -0.12, 0], [W, 0.3, D - 0.6], { bevel: 0.08 })
   // Dwelling in the back-right corner.
-  b.with([3.6, 0, -3.35], 0, () => dwelling(b, 4.8, 4, 2.7, { doorX: -0.9, windows: [0.9], seed: 72 }))
+  // The family room in the back corner is shown open, with its carpets and bedding.
+  openRoom(b, 3.6, -3.35, 0, 4.8, 4, 'living', 72, false)
   // Shade canopy with reed matting over a rug, low table and bench.
   for (const [x, z] of [
     [-5.6, -1.6],
