@@ -4,6 +4,7 @@ import { useMemo, useRef, type ReactNode } from 'react'
 import * as THREE from 'three'
 import type { LocationDef } from '../../data/locations'
 import { useWorld } from '../../store/worldStore'
+import { nearestDetail } from '../../utils/picking'
 import { terrainHeight } from '../../utils/terrain'
 
 const hitMaterial = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })
@@ -64,6 +65,15 @@ export function Selectable({ loc, children, hitHeight = 4, ring: showRing = true
     e.stopPropagation()
     // Ignore clicks that were really orbit drags.
     if (e.delta > 6) return
+    // Inside a location that is already open, a click on one of its notable
+    // details (the pool, a dome, the forge…) focuses that detail.
+    if (useWorld.getState().selectedId === loc.id) {
+      const hit = nearestDetail(loc, e.ray)
+      if (hit) {
+        useWorld.getState().focusDetail(loc.id, hit)
+        return
+      }
+    }
     select(loc.id)
   }
 
