@@ -1,0 +1,30 @@
+/** Every surface in the settlement uses one of these shared materials. */
+export const MATERIAL_KEYS = [
+  'adobe',
+  'adobeWarm',
+  'mudbrick',
+  'plaster',
+  'brick',
+  'brickDark',
+  'brickFloor',
+  'timber',
+  'timberDark',
+  'thatch',
+  'reedMat',
+  'stone',
+  'clay',
+  'clayBuff',
+  'glaze',
+  'iron',
+  'gold',
+  'silver',
+  'textileRed',
+  'textileBlue',
+  'textileOchre',
+  'leather',
+  'void',
+  'ember',
+  'foliage',
+] as const
+
+export type MaterialKey = (typeof MATERIAL_KEYS)[number]
