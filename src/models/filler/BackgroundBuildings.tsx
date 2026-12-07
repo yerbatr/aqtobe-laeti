@@ -5,7 +5,7 @@ import { Built, useBuilt } from '../shared/Built'
 import { boundaryWall, compoundWalls } from '../shared/compound'
 import { chicken, donkey, person, seatedPerson, type PersonOpts } from '../shared/figures'
 import { awning, poleRoof, post, thatchRoof, wall } from '../shared/parts'
-import { basket, bench, firewood, ladder, pot, potCluster, rug, table, tandyr } from '../shared/props'
+import { basket, bench, chest, firewood, ladder, pot, potCluster, rug, shelves, table, tandyr } from '../shared/props'
 import { tree } from '../courtyard/EnclosedCourtyard'
 import { dwelling } from '../residence/ResidentialHouse'
 
@@ -46,12 +46,54 @@ function house(b: Builder, x: number, z: number, rotY: number, w: number, d: num
   b.with(g(x, z), rotY, () => dwelling(b, w, d, h, { doorX, windows: [w * 0.3], seed }))
 }
 
+type RoomKind = 'living' | 'store' | 'craft'
+
+/**
+ * A room shown open to view, as rooms are on the reference model: back and side
+ * walls, short front returns, open rafters instead of a roof, and the furnishings
+ * inside (carpets, hangings, shelves, chests, vessels). +Z is the open front.
+ */
+function openRoom(b: Builder, x: number, z: number, rotY: number, w: number, d: number, kind: RoomKind, seed: number) {
+  const h = 2.5
+  b.with(g(x, z), rotY, () => {
+    b.box('adobeWarm', [0, 0.02, 0], [w, 0.1, d], { bevel: 0.03 })
+    wall(b, 'mudbrick', [-w / 2, -d / 2], [w / 2, -d / 2], h, 0.4, { seed })
+    wall(b, 'mudbrick', [-w / 2 + 0.2, -d / 2 + 0.2], [-w / 2 + 0.2, d / 2], h, 0.4, { seed: seed + 1 })
+    wall(b, 'mudbrick', [w / 2 - 0.2, -d / 2 + 0.2], [w / 2 - 0.2, d / 2], h, 0.4, { seed: seed + 2 })
+    wall(b, 'mudbrick', [-w / 2, d / 2 - 0.2], [-w / 2 + 0.9, d / 2 - 0.2], h, 0.4, { seed: seed + 3 })
+    wall(b, 'mudbrick', [w / 2 - 0.9, d / 2 - 0.2], [w / 2, d / 2 - 0.2], h, 0.4, { seed: seed + 4 })
+    // Open rafters across the top, with their ends showing on the front.
+    const n = Math.max(3, Math.round(w / 0.9))
+    for (let i = 0; i < n; i++) {
+      const bx = -w / 2 + 0.45 + ((w - 0.9) * i) / (n - 1)
+      b.beam('timberDark', [bx, h + 0.08, -d / 2 - 0.1], [bx, h + 0.08, d / 2 + 0.25], 0.075, 6)
+    }
+    b.beam('timberDark', [-w / 2 - 0.1, h - 0.05, d / 2 - 0.2], [w / 2 + 0.1, h - 0.05, d / 2 - 0.2], 0.1)
+    if (kind === 'living') {
+      rug(b, seed % 2 ? 'textileRed' : 'textileBlue', [0, 0.08, 0], 0, w - 1.3, d - 1.1)
+      b.box('textileOchre', [0, 1.4, -d / 2 + 0.22], [Math.min(2.2, w - 1.4), 1.2, 0.03])
+      chest(b, [-w / 2 + 0.85, 0.08, -d / 2 + 0.65], 0.1)
+      for (let i = 0; i < 3; i++) b.cylinder(i % 2 ? 'textileBlue' : 'textileRed', [w / 2 - 0.75, 0.2 + i * 0.16, -d / 2 + 0.55], 0.28, 0.3, 0.14, { segments: 10 })
+      pot(b, 'jug', [w / 2 - 0.7, 0.08, d / 2 - 0.9], 0.9)
+    } else if (kind === 'store') {
+      shelves(b, [0, 0.08, -d / 2 + 0.45], 0, Math.min(3, w - 1.2), 1.9, 3, seed)
+      for (let i = 0; i < 4; i++) pot(b, 'khum', [-w / 2 + 0.85 + i * 0.75, 0.08, d / 2 - 1.0], 0.85 + (i % 2) * 0.1, i % 2 ? 'clayBuff' : 'clay')
+      basket(b, [w / 2 - 0.8, 0.08, 0], 0.3, 0.34, 'clayBuff')
+    } else {
+      table(b, [0, 0.08, -0.2], 0, Math.min(1.8, w - 1.6), 0.7, 0.72)
+      for (let i = 0; i < 4; i++) pot(b, i % 2 ? 'bowl' : 'jug', [-0.55 + i * 0.37, 0.8, -0.2], 0.7, i % 2 ? 'clayBuff' : 'clay')
+      b.box('textileRed', [0, 1.4, -d / 2 + 0.22], [1.4, 1, 0.03])
+      basket(b, [-w / 2 + 0.8, 0.08, -d / 2 + 0.7], 0.3, 0.34, 'clay')
+    }
+  })
+}
+
 function walk(b: Builder, x: number, z: number, rotY: number, o: PersonOpts) {
   person(b, g(x, z), rotY, o)
 }
 
 function blacksmithCompound(b: Builder) {
-  house(b, -24.3, -16.6, 0, 4.4, 5.2, 2.7, 101, 0.6)
+  openRoom(b, -24.3, -16.6, 0, 4.4, 5.2, 'store', 101)
   shed(b, -25.4, -10.4, Math.PI / 2, 4.6, 2.4, 102)
   house(b, -12.75, -8.9, -Math.PI / 2, 5.8, 2.6, 2.6, 103, -0.8)
   shed(b, -23.6, -6.2, Math.PI, 3.4, 1.6, 104)
@@ -69,7 +111,7 @@ function blacksmithCompound(b: Builder) {
 
 function jewelryCompound(b: Builder) {
   house(b, -8.3, -12, Math.PI / 2, 8, 2.6, 2.7, 111, 1.4)
-  house(b, -7.6, -18.1, 0, 4, 2.8, 2.6, 112)
+  openRoom(b, -7.6, -18.1, 0, 4, 2.8, 'living', 112)
   canopy(b, 3.35, -9.9, 2.5, 4.2, 113)
   // Carpet in the yard with a low table where the jewellers sit and work.
   rug(b, 'textileRed', [-1.6, 0.03, -8.4], 0, 4.4, 3)
@@ -107,7 +149,8 @@ function centreHouses(b: Builder) {
     for (const sx of [-2.9, 0, 2.9]) post(b, sx, 0.8, 2.1)
     thatchRoof(b, 6.4, 1.9, 2.55, 2.15, { seed: 142, thickness: 0.24 })
   })
-  house(b, 1.0, 3.2, 0, 6.8, 3.8, 2.7, 143, 1.6)
+  openRoom(b, -0.4, 3.25, 0, 3.6, 3.9, 'craft', 146)
+  house(b, 3.2, 3.2, 0, 3.4, 3.8, 2.7, 143, 0.3)
   ladder(b, [4.0, 0, 5.2], 0, 3.0, 0.25)
   table(b, g(-0.6, 6.8), 0.1, 1.4, 0.7, 0.72)
   potCluster(b, g(2.6, 6.6), 5, 144, 0.6)
@@ -119,7 +162,8 @@ function centreHouses(b: Builder) {
 }
 
 function eastHouses(b: Builder) {
-  house(b, 13.25, 3.0, 0, 7.5, 3.8, 2.7, 151, -1.5)
+  house(b, 11.3, 3.0, 0, 3.6, 3.8, 2.7, 151, 0.3)
+  openRoom(b, 15.3, 3.05, 0, 4.2, 3.9, 'living', 156)
   canopy(b, 21.4, 4.6, 3, 3, 152)
   firewood(b, g(21.4, 4.6), 0, 1.6, 2, 153)
   tree(b, 18.2, 6.6, 3.4, 154)
@@ -128,7 +172,7 @@ function eastHouses(b: Builder) {
 }
 
 function residenceCompound(b: Builder) {
-  house(b, -1.6, 12.3, 0, 4.6, 4.2, 2.6, 161, -0.6)
+  openRoom(b, -1.6, 12.4, 0, 4.6, 4.2, 'living', 161)
   canopy(b, -1.0, 18.3, 2.8, 2.6, 162)
   firewood(b, g(-1.0, 18.3), 0, 1.6, 3, 163)
   tandyr(b, g(-9.4, 17.9), 0, 0.6)
@@ -144,7 +188,8 @@ function residenceCompound(b: Builder) {
 }
 
 function courtyardCompound(b: Builder) {
-  house(b, 7.6, 12.6, 0, 6, 5.2, 2.7, 171, 1.2)
+  house(b, 6.4, 12.6, 0, 3.4, 5.2, 2.7, 171, 0.2)
+  openRoom(b, 9.6, 12.5, 0, 3.0, 5.0, 'store', 174)
   canopy(b, 6.8, 18.6, 2.6, 2.4, 172)
   firewood(b, g(6.8, 18.6), 0, 1.5, 2, 173)
   for (const [x, z, r] of [
