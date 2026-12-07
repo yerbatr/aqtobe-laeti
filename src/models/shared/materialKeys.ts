@@ -3,6 +3,8 @@ export const MATERIAL_KEYS = [
   'adobe',
   'adobeWarm',
   'mudbrick',
+  'blockWall',
+  'domePlaster',
   'plaster',
   'brick',
   'brickDark',
@@ -25,6 +27,15 @@ export const MATERIAL_KEYS = [
   'void',
   'ember',
   'foliage',
+  'robeBlue',
+  'robeRed',
+  'robeBrown',
+  'robeTeal',
+  'robeCream',
+  'skin',
+  'capWhite',
+  'hide',
+  'feather',
 ] as const
 
 export type MaterialKey = (typeof MATERIAL_KEYS)[number]

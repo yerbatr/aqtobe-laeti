@@ -79,6 +79,29 @@ const painters = {
       return [204 + shade + straw, 172 + shade * 0.9 + straw * 0.8, 128 + shade * 0.75, h]
     }
   },
+  /**
+   * Large hand-moulded clay blocks (as on the reference model's compound walls):
+   * pillow-shaped faces, wide shadowed joints, per-block tone shifts.
+   */
+  blocks(seed: number): Painter {
+    return (u, v) => {
+      // Tile = 2 m: 4 courses of 0.5 m, blocks ~1 m long.
+      const c = bond(u, v, 4, 2)
+      const wob = (fbm(u, v, 12, 3, seed) - 0.5) * 0.07
+      const k = 2 // block length / course height (in tile-normalised units: 0.5 / 0.25)
+      const edge = Math.min(c.ly + wob, 1 - c.ly - wob, (c.lx + wob * 0.5) * k, (1 - c.lx - wob * 0.5) * k)
+      const n = fbm(u, v, 10, 4, seed + 2) - 0.5
+      const fine = periodicNoise(u * 160, v * 160, 160, seed + 4) - 0.5
+      const tone = (hash2(c.row, c.col, seed) - 0.5) * 22
+      if (edge < 0.05) {
+        const m = 150 + n * 20
+        return [m, m * 0.82, m * 0.62, 0.05]
+      }
+      const pillow = Math.sqrt(clamp((edge - 0.05) / 0.22, 0, 1))
+      const shade = tone + n * 26 + fine * 10 - (1 - pillow) * 26
+      return [214 + shade, 186 + shade * 0.92, 140 + shade * 0.8, 0.25 + pillow * 0.55 + n * 0.25 + fine * 0.1]
+    }
+  },
   /** Fired brick with recessed lime mortar joints. */
   brick(seed: number): Painter {
     return (u, v) => {
@@ -94,9 +117,9 @@ const painters = {
         return [m, m * 0.86, m * 0.72, 0.2 + n * 0.1]
       }
       const burnt = hash2(c.row, c.col, seed + 7) > 0.88 ? -22 : 0
-      const r = 184 + variation * 26 + n * 22 + burnt
+      const r = 196 + variation * 24 + n * 20 + burnt
       const bevel = clamp((edge - 0.06) / 0.1, 0, 1)
-      return [r, r * 0.56 + variation * 6, r * 0.38, 0.55 + bevel * 0.3 + n * 0.12]
+      return [r, r * 0.71 + variation * 6, r * 0.58, 0.55 + bevel * 0.3 + n * 0.12]
     }
   },
   /** Timber with grain running along V. */
@@ -156,14 +179,17 @@ const painters = {
       return [c[0] + weave + n, c[1] + weave + n, c[2] + weave + n, 0.5 + weave / 32]
     }
   },
-  /** Dry sandy ground with pebbles. */
+  /** Dry sandy ground: sun-cracked crust, grit and small pebbles. */
   ground(seed: number): Painter {
     return (u, v) => {
       const n = fbm(u, v, 6, 5, seed) - 0.5
       const fine = periodicNoise(u * 256, v * 256, 256, seed + 1) - 0.5
       const pebble = hash2(Math.floor(u * 96), Math.floor(v * 96), seed + 2) > 0.94
-      const s = n * 36 + fine * 18 + (pebble ? -24 : 0)
-      return [222 + s, 206 + s, 178 + s, 0.5 + n * 0.6 + fine * 0.3 + (pebble ? 0.25 : 0)]
+      // Ridged noise gives a network of thin cracks in the dried mud.
+      const r = fbm(u, v, 9, 3, seed + 6)
+      const crack = clamp(1 - Math.abs(r - 0.5) / 0.018, 0, 1) * clamp((fbm(u, v, 4, 2, seed + 9) - 0.42) * 6, 0, 1)
+      const s = n * 30 + fine * 16 + (pebble ? -22 : 0) - crack * 40
+      return [222 + s, 200 + s * 0.95, 164 + s * 0.85, 0.5 + n * 0.5 + fine * 0.3 + (pebble ? 0.25 : 0) - crack * 0.4]
     }
   },
   /** Packed earth for paths. */
@@ -212,6 +238,7 @@ function generate() {
   return {
     adobe: paint(256, painters.adobe(false, 11), 2),
     mudbrick: paint(256, painters.adobe(true, 12), 2),
+    blocks: paint(256, painters.blocks(13), 2),
     brick: paint(256, painters.brick(21), 1),
     timber: paint(128, painters.timber(31, [118, 80, 50]), 0.8),
     thatch: paint(256, painters.thatch(41), 1.2),
