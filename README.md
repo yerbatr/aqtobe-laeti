@@ -92,6 +92,7 @@ references/       Concept-art reference boards (not used as textures)
 ### How it is built
 
 - **Geometry.** Each building is built from shared parts with a small `Builder` that merges all primitives of one material into one mesh. A whole workshop takes about 10–15 draw calls. Bricks, adobe courses, timber grain and thatch come from tileable procedural canvas textures (colour plus bump), projected in metres so the scale is the same everywhere.
+- **Layout.** Compound rectangles, gates, streets and the market stall live in `src/data/layout.ts`; the shared block-wall builder is `src/models/shared/compound.ts` and the miniature figures are in `src/models/shared/figures.ts`. Each module is authored around its own origin and placed inside its compound with an offset (`inner` in `src/data/locations.ts`).
 - **Instancing.** Shrubs, grass tufts, reeds, rocks, trees and garden crops use `InstancedMesh`. Placement is deterministic and avoids buildings, paths and the river.
 - **Camera.** Drei `OrbitControls` with damping. Focus moves are interpolated in `useFrame` through refs, so animation causes no React re-renders. Dragging cancels a transition.
 - **Cutaways.** Workshop roofs hide while a workshop is selected so the interior is visible. The bathhouse bathing room is permanently open at the front.
@@ -100,6 +101,6 @@ references/       Concept-art reference boards (not used as textures)
 ### Adding or editing content
 
 - Exhibit texts are in `src/data/locationContent.ts`, interface strings in `src/data/translations.ts`. Every language must have the same keys and list lengths, and the tests check this.
-- Marker positions, footprints and camera views are in `src/data/locations.ts`. The tour order is in `src/data/tourStops.ts`.
+- Compound positions, marker heights and camera views are in `src/data/locations.ts` and `src/data/layout.ts`. The tour order is in `src/data/tourStops.ts`.
 
 See `IMPLEMENTATION_STATUS.md` for what is done, known limitations and next steps.
