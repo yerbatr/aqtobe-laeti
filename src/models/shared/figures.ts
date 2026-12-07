@@ -8,6 +8,9 @@ import type { MaterialKey } from './materialKeys'
  * buildings a human scale; they are generic, not portraits of anyone.
  */
 
+/** Miniatures on display models are slightly over-scale so people read from afar. */
+const FIGURE_SCALE = 1.2
+
 const cache = new Map<string, THREE.BufferGeometry>()
 function cached(key: string, make: () => THREE.BufferGeometry) {
   let g = cache.get(key)
@@ -100,7 +103,7 @@ export function person(b: Builder, pos: V3, rotY: number, o: PersonOpts) {
       }
       if (pose === 'carry') b.cylinder('reedMat', [0.34, 0.74, 0.14], 0.17, 0.13, 0.2, { segments: 10 })
     },
-    o.scale ?? 1,
+    (o.scale ?? 1) * FIGURE_SCALE,
   )
 }
 
@@ -119,32 +122,37 @@ export function seatedPerson(b: Builder, pos: V3, rotY: number, o: PersonOpts) {
         b.sphere('skin', hand, 0.04, { thetaLength: Math.PI, widthSegments: 8, heightSegments: 6 })
       }
     },
-    o.scale ?? 1,
+    (o.scale ?? 1) * FIGURE_SCALE,
   )
 }
 
 /** Pack donkey with saddle bags; +X is its head. */
 export function donkey(b: Builder, pos: V3, rotY: number) {
-  b.with(pos, rotY, () => {
-    b.sphere('hide', [0, 0.92, 0], 0.5, { scale: [1.45, 0.66, 0.6], thetaLength: Math.PI, widthSegments: 16, heightSegments: 10 })
-    b.beam('hide', [0.58, 1.02, 0], [0.86, 1.36, 0], 0.13, 8)
-    b.sphere('hide', [1.0, 1.3, 0], 0.2, { scale: [1.35, 0.72, 0.66], rot: [0, 0, -0.5], thetaLength: Math.PI, widthSegments: 12, heightSegments: 8 })
-    b.sphere('capWhite', [1.2, 1.18, 0], 0.08, { scale: [1, 0.8, 1.1], thetaLength: Math.PI, widthSegments: 8, heightSegments: 6 })
-    for (const sz of [-0.07, 0.07]) b.cylinder('hide', [0.88, 1.58, sz], 0.0, 0.05, 0.3, { rot: [sz * 2, 0, 0.25], segments: 5 })
-    b.box('void', [0.84, 1.42, 0], [0.32, 0.05, 0.05], { rot: [0, 0, 0.9] })
-    for (const [lx, lz] of [
-      [0.48, 0.15],
-      [0.48, -0.15],
-      [-0.48, 0.15],
-      [-0.48, -0.15],
-    ])
-      b.beam('hide', [lx, 0.8, lz], [lx + (lx > 0 ? 0.04 : -0.03), 0, lz], 0.055, 6)
-    b.beam('hide', [-0.68, 1.0, 0], [-0.8, 0.55, 0], 0.03, 5)
-    // Saddle blanket and two bags.
-    b.box('textileRed', [0, 1.24, 0], [0.62, 0.06, 0.66], { bevel: 0.02 })
-    for (const sz of [-1, 1]) b.box('textileOchre', [0, 0.98, sz * 0.36], [0.5, 0.42, 0.16], { bevel: 0.06 })
-    b.beam('leather', [0.95, 1.28, 0.06], [1.4, 0.95, 0.35], 0.012, 4)
-  })
+  b.with(
+    pos,
+    rotY,
+    () => {
+      b.sphere('hide', [0, 0.92, 0], 0.5, { scale: [1.45, 0.66, 0.6], thetaLength: Math.PI, widthSegments: 16, heightSegments: 10 })
+      b.beam('hide', [0.58, 1.02, 0], [0.86, 1.36, 0], 0.13, 8)
+      b.sphere('hide', [1.0, 1.3, 0], 0.2, { scale: [1.35, 0.72, 0.66], rot: [0, 0, -0.5], thetaLength: Math.PI, widthSegments: 12, heightSegments: 8 })
+      b.sphere('capWhite', [1.2, 1.18, 0], 0.08, { scale: [1, 0.8, 1.1], thetaLength: Math.PI, widthSegments: 8, heightSegments: 6 })
+      for (const sz of [-0.07, 0.07]) b.cylinder('hide', [0.88, 1.58, sz], 0.0, 0.05, 0.3, { rot: [sz * 2, 0, 0.25], segments: 5 })
+      b.box('void', [0.84, 1.42, 0], [0.32, 0.05, 0.05], { rot: [0, 0, 0.9] })
+      for (const [lx, lz] of [
+        [0.48, 0.15],
+        [0.48, -0.15],
+        [-0.48, 0.15],
+        [-0.48, -0.15],
+      ])
+        b.beam('hide', [lx, 0.8, lz], [lx + (lx > 0 ? 0.04 : -0.03), 0, lz], 0.055, 6)
+      b.beam('hide', [-0.68, 1.0, 0], [-0.8, 0.55, 0], 0.03, 5)
+      // Saddle blanket and two bags.
+      b.box('textileRed', [0, 1.24, 0], [0.62, 0.06, 0.66], { bevel: 0.02 })
+      for (const sz of [-1, 1]) b.box('textileOchre', [0, 0.98, sz * 0.36], [0.5, 0.42, 0.16], { bevel: 0.06 })
+      b.beam('leather', [0.95, 1.28, 0.06], [1.4, 0.95, 0.35], 0.012, 4)
+    },
+    FIGURE_SCALE,
+  )
 }
 
 /** Barnyard hen; +X is its head. */

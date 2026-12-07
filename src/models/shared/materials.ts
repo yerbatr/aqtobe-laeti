@@ -16,10 +16,10 @@ function create(): MaterialMap {
     standard({ map: set.map, bumpMap: set.bump, bumpScale, color, ...extra })
 
   return {
-    adobe: bumped(t.adobe, '#f2e6d6', 1.6),
-    adobeWarm: bumped(t.adobe, '#e8cfae', 1.6),
-    mudbrick: bumped(t.mudbrick, '#f6e9d8', 2.2),
-    blockWall: bumped(t.blocks, '#f3e7d6', 3.2),
+    adobe: bumped(t.adobe, '#e6cfab', 2.2),
+    adobeWarm: bumped(t.adobe, '#dcbf96', 2),
+    mudbrick: bumped(t.mudbrick, '#e9d1ad', 2.6),
+    blockWall: bumped(t.blocks, '#eedbbd', 3.4),
     domePlaster: bumped(t.adobe, '#f3dfc4', 1.1),
     plaster: bumped(t.adobe, '#fbf1e2', 0.8),
     brick: bumped(t.brick, '#f6e2d4', 2.4, { roughness: 0.9 }),
@@ -27,8 +27,8 @@ function create(): MaterialMap {
     brickFloor: bumped(t.brick, '#d9b9a2', 1.6),
     timber: bumped(t.timber, '#f0dcc8', 1.8, { roughness: 0.85 }),
     timberDark: bumped(t.timber, '#a88c76', 1.8, { roughness: 0.85 }),
-    thatch: bumped(t.thatch, '#eadfcc', 2.6),
-    reedMat: bumped(t.thatch, '#d6c9b0', 1.4),
+    thatch: bumped(t.thatch, '#d4c6ae', 2.6),
+    reedMat: bumped(t.thatch, '#cbbd9f', 1.4),
     stone: bumped(t.stone, '#ffffff', 2),
     clay: bumped(t.clay, '#c0683f', 0.6, { roughness: 0.78 }),
     clayBuff: bumped(t.clay, '#d2a376', 0.6, { roughness: 0.82 }),

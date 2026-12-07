@@ -92,7 +92,14 @@ export function BlacksmithWorkshop() {
   return (
     <group>
       <Built parts={parts} />
-      <CutawayRoof id="blacksmith" build={(b) => poleRoof(b, 8.8, 6.6, 2.92, 2.5, 4, 'cover')} />
+      <CutawayRoof
+        id="blacksmith"
+        build={(b) => {
+          poleRoof(b, 8.8, 6.6, 2.92, 2.5, 4, 'cover')
+          // Reed matting and a mud screed laid over the poles.
+          b.box('adobe', [0, 2.9, 0], [8.7, 0.2, 6.5], { rot: [Math.atan2(0.42, 6.6), 0, 0], bevel: 0.08 })
+        }}
+      />
       <Fire position={[FORGE.x, 0.52, FORGE.z + 0.4]} scale={1.1} intensity={3.5} seed={1} />
     </group>
   )

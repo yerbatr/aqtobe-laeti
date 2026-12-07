@@ -132,7 +132,7 @@ export function Vegetation() {
     const n = (v: number) => Math.round(v * density)
     return {
       shrubs: scatter(n(260), 'open', 101, [0.25, 0.55]),
-      tufts: [...clumps(n(150), 5, 1.3, 'open', 102, [0.6, 1.2]), ...clumps(n(70), 4, 1.0, 'land', 108, [0.45, 0.85])],
+      tufts: [...clumps(n(150), 5, 1.3, 'open', 102, [0.6, 1.2]), ...clumps(n(170), 4, 0.9, 'land', 108, [0.45, 0.85])],
       reeds: clumps(n(260), 9, 1.3, 'bank', 103, [0.85, 1.35]),
       shoreRocks: scatter(n(90), 'shore', 104, [0.12, 0.35]),
       rocks: scatter(n(90), 'open', 105, [0.15, 0.5]),
