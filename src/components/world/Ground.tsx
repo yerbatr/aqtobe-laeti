@@ -13,8 +13,8 @@ function buildTerrain() {
   const colors = new Float32Array((nx + 1) * (nz + 1) * 3)
   const uvs = new Float32Array((nx + 1) * (nz + 1) * 2)
   const indices: number[] = []
-  const town = new THREE.Color('#e2c69a')
-  const steppe = new THREE.Color('#d8bd90')
+  const town = new THREE.Color('#dcbfa6')
+  const steppe = new THREE.Color('#d3b69c')
   const damp = new THREE.Color('#b09a74')
   const bed = new THREE.Color('#6f6450')
   const c = new THREE.Color()

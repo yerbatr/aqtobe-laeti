@@ -16,10 +16,10 @@ function create(): MaterialMap {
     standard({ map: set.map, bumpMap: set.bump, bumpScale, color, ...extra })
 
   return {
-    adobe: bumped(t.adobe, '#e6cfab', 2.2),
-    adobeWarm: bumped(t.adobe, '#dcbf96', 2),
-    mudbrick: bumped(t.mudbrick, '#e9d1ad', 2.6),
-    blockWall: bumped(t.blocks, '#eedbbd', 3.4),
+    adobe: bumped(t.adobe, '#e6cbb0', 2.2),
+    adobeWarm: bumped(t.adobe, '#dcbb9c', 2),
+    mudbrick: bumped(t.mudbrick, '#e9ceb3', 2.6),
+    blockWall: bumped(t.blocks, '#eed8c2', 3.4),
     domePlaster: bumped(t.adobe, '#f3dfc4', 1.1),
     plaster: bumped(t.adobe, '#fbf1e2', 0.8),
     brick: bumped(t.brick, '#f6e2d4', 2.4, { roughness: 0.9 }),
@@ -74,7 +74,7 @@ export function getWaterMaterials() {
     poolNormal.repeat.set(0.6, 0.6)
     water = {
       river: new THREE.MeshStandardMaterial({
-        color: '#3d7178',
+        color: '#33666c',
         roughness: 0.22,
         metalness: 0.05,
         normalMap: riverNormal,

@@ -24,11 +24,11 @@ export function Lighting() {
 
   return (
     <>
-      <hemisphereLight args={['#ffeccc', '#8a6a48', 0.85]} />
+      <hemisphereLight args={['#ffe9d6', '#8a6a4e', 0.85]} />
       <ambientLight intensity={0.16} color="#ffe2b8" />
       <directionalLight
         ref={sun}
-        color="#ffd29c"
+        color="#ffcfb2"
         intensity={3.2}
         position={[-40, 36, 22]}
         castShadow={profile.shadows}

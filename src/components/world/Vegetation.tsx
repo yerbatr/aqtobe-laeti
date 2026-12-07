@@ -115,7 +115,7 @@ export function Vegetation() {
       stone,
       shrub: foliageBlob(301),
       tuft: bladeTuft(9, 0.45, 0.9, 11, '#6f6a3c', '#c9c48a'),
-      reed: bladeTuft(11, 1.9, 0.35, 12, '#4d6a2c', '#b4bb62'),
+      reed: bladeTuft(11, 1.9, 0.35, 12, '#66682f', '#cbb86c'),
       rock: rockGeometry(),
       trunk,
       canopy: mergeGeometries(canopyParts)!,
@@ -144,7 +144,7 @@ export function Vegetation() {
     <group>
       <InstancedSet items={sets.shrubs} geometry={assets.shrub} material={assets.solid} palette={['#7f8a5a', '#8d9466', '#6f7b4c', '#9a9a6e']} squash={0.7} yOffset={0.35} />
       <InstancedSet items={sets.tufts} geometry={assets.tuft} material={assets.plant} palette={['#ffffff', '#f2ead0', '#e2e6c8']} shadows={false} />
-      <InstancedSet items={sets.reeds} geometry={assets.reed} material={assets.plant} palette={['#ffffff', '#e6e2b4', '#cfd8a4', '#efe0a8']} shadows={false} />
+      <InstancedSet items={sets.reeds} geometry={assets.reed} material={assets.plant} palette={['#ffffff', '#efe2b8', '#dcd6a4', '#f2deb0']} shadows={false} />
       <InstancedSet items={sets.shoreRocks} geometry={assets.rock} material={assets.stone} palette={['#b5ab98', '#9d9584', '#c4baa5']} yOffset={0.05} />
       <InstancedSet items={sets.rocks} geometry={assets.rock} material={assets.stone} palette={['#b9ae99', '#a59b88', '#cdbfa6']} yOffset={0.05} />
       <InstancedSet items={sets.trees} geometry={assets.trunk} material={assets.solid} palette={['#5b4330', '#6a4e36']} />
