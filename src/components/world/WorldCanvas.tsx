@@ -1,4 +1,4 @@
-import { Canvas } from '@react-three/fiber'
+import { Canvas, events as pointerEvents, type RootState } from '@react-three/fiber'
 import { Suspense } from 'react'
 import * as THREE from 'three'
 import { useWorld } from '../../store/worldStore'
@@ -6,6 +6,28 @@ import { QUALITY_PROFILES } from '../../utils/performance'
 import { CameraRig } from './CameraRig'
 import { Lighting } from './Lighting'
 import { Settlement } from './Settlement'
+
+/**
+ * Default pointer events, except that events coming from the HTML markers and
+ * callouts (which live inside the canvas container) are not raycast into the
+ * scene. Their coordinates are relative to the button, not the canvas, so the
+ * ray hit an unrelated object and re-selected it — e.g. clicking the river
+ * marker while the bathhouse was open kept the bathhouse selected.
+ */
+function overlaySafeEvents(store: Parameters<typeof pointerEvents>[0]) {
+  const base = pointerEvents(store)
+  return {
+    ...base,
+    compute(event: Parameters<NonNullable<typeof base.compute>>[0], state: RootState, previous?: RootState) {
+      if (event.target !== state.gl.domElement) {
+        state.raycaster.far = 0
+        return
+      }
+      state.raycaster.far = Infinity
+      base.compute?.(event, state, previous)
+    },
+  }
+}
 
 export const SCENE_BACKGROUND = '#e8dcc5'
 
@@ -22,6 +44,7 @@ export function WorldCanvas() {
         gl={{ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: false }}
         camera={{ fov: 38, near: 0.3, far: 420, position: [20, 60, 80] }}
         onPointerMissed={() => useWorld.getState().setHovered(null)}
+        events={overlaySafeEvents}
         aria-label="3D"
       >
         <color attach="background" args={[SCENE_BACKGROUND]} />
