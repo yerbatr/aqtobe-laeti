@@ -2,14 +2,12 @@ import * as THREE from 'three'
 import type { Builder } from '../../utils/builder'
 import { mulberry32 } from '../../utils/math'
 import { Built, useBuilt } from '../shared/Built'
-import { door, enclosure, poleRoof, post } from '../shared/parts'
+import { poleRoof, post } from '../shared/parts'
 import { bench, firewood, pot, potCluster, rug, table, tandyr } from '../shared/props'
 import { dwelling } from '../residence/ResidentialHouse'
 
 const W = 13
 const D = 11.5
-const GATE_X = -1.5
-const GATE_W = 2.8
 
 /** Lumpy canopy blob for trees and shrubs (deterministic jitter). */
 export function foliageBlob(seed: number, detail = 1) {
@@ -45,29 +43,10 @@ export function tree(b: Builder, x: number, z: number, height: number, seed: num
   }
 }
 
-function gate(b: Builder) {
-  const z = D / 2
-  const hx = GATE_W / 2
-  // Massive timber frame and a small roof over the gateway.
-  for (const sx of [-1, 1]) {
-    b.box('mudbrick', [GATE_X + sx * (hx + 0.35), 1.45, z], [0.7, 3.2, 0.75], { bevel: 0.06 })
-    b.box('timberDark', [GATE_X + sx * (hx + 0.02), 1.3, z + 0.02], [0.16, 2.6, 0.3], { grain: 'y' })
-  }
-  b.box('timberDark', [GATE_X, 2.68, z + 0.02], [GATE_W + 0.5, 0.2, 0.36], { grain: 'x' })
-  b.box('adobe', [GATE_X, 3.12, z], [GATE_W + 1.9, 0.3, 1.0], { bevel: 0.08 })
-  for (let i = 0; i < 6; i++) b.cylinder('timberDark', [GATE_X - 1.25 + i * 0.5, 2.9, z + 0.5], 0.06, 0.06, 0.3, { rot: [Math.PI / 2, 0, 0], segments: 6 })
-  // Leaves: one closed, one ajar so the courtyard can be glimpsed.
-  const leaf = GATE_W / 2 - 0.04
-  door(b, [GATE_X - leaf / 2 - 0.02, 0.0, z], 0, leaf, 2.5, { frame: false, dark: true })
-  const hinge = GATE_X + GATE_W / 2 - 0.02
-  const a = -0.75
-  door(b, [hinge - Math.cos(a) * (leaf / 2), 0.0, z + Math.sin(a) * (leaf / 2)], a, leaf, 2.5, { frame: false, dark: true })
-}
-
 function buildCourtyard(b: Builder) {
-  b.box('adobeWarm', [0, -0.12, 0], [W + 0.8, 0.3, D + 0.8], { bevel: 0.08 })
-  enclosure(b, 'mudbrick', W, D, 2.6, 0.5, [{ x: GATE_X, width: GATE_W + 1.4 }], 71)
-  gate(b)
+  // Beaten-earth yard. The enclosing wall and the double gate belong to the
+  // shared compound (data/layout.ts → courtyard), so they match the rest of town.
+  b.box('adobeWarm', [0, -0.12, 0], [W, 0.3, D - 0.6], { bevel: 0.08 })
   // Dwelling in the back-right corner.
   b.with([3.6, 0, -3.35], 0, () => dwelling(b, 4.8, 4, 2.7, { doorX: -0.9, windows: [0.9], seed: 72 }))
   // Shade canopy with reed matting over a rug, low table and bench.

@@ -1,5 +1,4 @@
-import { FILLERS, GARDENS, PATHS, WELL_POSITION } from '../data/layout'
-import { LOCATIONS } from '../data/locations'
+import { COMPOUNDS, PATHS, STALL } from '../data/layout'
 import { mulberry32 } from './math'
 import { openLandMask, RIVER, riverOffset, terrainHeight, WORLD } from './terrain'
 
@@ -21,12 +20,11 @@ interface Rect {
 }
 
 const BLOCKERS: Rect[] = [
-  ...LOCATIONS.filter((l) => l.id !== 'river').map((l) => ({ x: l.position[0], z: l.position[1], hw: l.footprint[0] / 2 + 0.6, hd: l.footprint[1] / 2 + 0.6 })),
-  ...FILLERS.map((f) => ({ x: f.position[0], z: f.position[1], hw: f.size[0] / 2 + 0.9, hd: f.size[1] / 2 + 1.4 })),
-  ...GARDENS.map((g) => ({ x: g.position[0], z: g.position[1], hw: g.size[0] / 2 + 0.4, hd: g.size[1] / 2 + 0.4 })),
-  { x: WELL_POSITION[0], z: WELL_POSITION[1], hw: 2, hd: 2 },
-  // River landing deck.
-  { x: 33.1, z: -2.5, hw: 3.8, hd: 1.5 },
+  // Every walled compound (plus the wall thickness).
+  ...COMPOUNDS.map((c) => ({ x: c.center[0], z: c.center[1], hw: c.size[0] / 2 + 0.7, hd: c.size[1] / 2 + 0.7 })),
+  // Market stall and the river landing deck.
+  { x: STALL.position[0], z: STALL.position[1], hw: 3, hd: 2.4 },
+  { x: 27.9, z: -1, hw: 3.8, hd: 1.4 },
 ]
 
 function distToSegment(px: number, pz: number, ax: number, az: number, bx: number, bz: number) {

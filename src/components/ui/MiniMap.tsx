@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { FILLERS, PATHS } from '../../data/layout'
+import { COMPOUNDS, PATHS } from '../../data/layout'
 import { LOCATION_CONTENT } from '../../data/locationContent'
-import { LOCATIONS } from '../../data/locations'
+import { LOCATION_BY_ID, LOCATIONS } from '../../data/locations'
 import { useWorld } from '../../store/worldStore'
 import { cameraTelemetry } from '../../utils/performance'
 import { RIVER, riverCenterX, WORLD } from '../../utils/terrain'
@@ -50,8 +50,8 @@ export function MiniMap() {
       {PATHS.map((p, i) => (
         <polyline key={i} points={p.points.map((q) => q.join(',')).join(' ')} className="mm-path" style={{ strokeWidth: p.width * 0.8 }} />
       ))}
-      {FILLERS.map((f, i) => (
-        <rect key={i} x={f.position[0] - f.size[0] / 2} y={f.position[1] - f.size[1] / 2} width={f.size[0]} height={f.size[1]} className="mm-filler" />
+      {COMPOUNDS.filter((c) => !(c.id in LOCATION_BY_ID)).map((c) => (
+        <rect key={c.id} x={c.center[0] - c.size[0] / 2} y={c.center[1] - c.size[1] / 2} width={c.size[0]} height={c.size[1]} className="mm-filler" />
       ))}
       {LOCATIONS.filter((l) => l.id !== 'river').map((l) => (
         <rect

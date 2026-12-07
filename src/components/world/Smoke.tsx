@@ -1,3 +1,4 @@
+import { LOCATION_BY_ID, type LocationId } from '../../data/locations'
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
@@ -20,9 +21,15 @@ function puffTexture() {
   return t
 }
 
+/** World position of a point given in a module's local coordinates. */
+function moduleToWorld(id: LocationId, x: number, y: number, z: number): [number, number, number] {
+  const loc = LOCATION_BY_ID[id]
+  return [loc.position[0] + loc.inner[0] + x, y, loc.position[1] + loc.inner[1] + z]
+}
+
 const SOURCES: { position: [number, number, number]; strength: number }[] = [
-  { position: [14.65, 7.55, -21.55], strength: 1 }, // bathhouse chimney
-  { position: [-23.6, 3.95, -18.75], strength: 0.8 }, // smithy stack
+  { position: moduleToWorld('bathhouse', -0.35, 7.55, -5.55), strength: 1 }, // bathhouse chimney
+  { position: moduleToWorld('blacksmith', 1.4, 3.95, -2.25), strength: 0.8 }, // smithy stack
 ]
 const PUFFS = 7
 

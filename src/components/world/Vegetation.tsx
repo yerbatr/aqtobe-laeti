@@ -6,8 +6,6 @@ import { useWorld } from '../../store/worldStore'
 import { mulberry32 } from '../../utils/math'
 import { QUALITY_PROFILES } from '../../utils/performance'
 import { clumps, scatter, type ScatterItem } from '../../utils/scatter'
-import { GARDENS } from '../../data/layout'
-import { terrainHeight } from '../../utils/terrain'
 
 function colorGradient(g: THREE.BufferGeometry, bottom: THREE.Color, top: THREE.Color, height: number) {
   const pos = g.getAttribute('position')
@@ -92,24 +90,6 @@ function InstancedSet({ items, geometry, material, palette, squash = 1, yOffset 
   return <instancedMesh key={items.length} ref={ref} args={[geometry, material, items.length]} castShadow={shadows} receiveShadow />
 }
 
-/** Rows of young plants on the tilled furrows of each garden plot. */
-function gardenCrops(): ScatterItem[] {
-  const rand = mulberry32(77)
-  const out: ScatterItem[] = []
-  for (const g of GARDENS) {
-    const [w, d] = g.size
-    const rows = Math.floor(w / 0.9)
-    for (let i = 0; i < rows; i++) {
-      for (let z = -d / 2 + 0.7; z < d / 2 - 0.6; z += 0.55) {
-        const x = g.position[0] - w / 2 + 0.6 + i * 0.9
-        const wz = g.position[1] + z
-        out.push({ x, y: terrainHeight(x, wz) + 0.1, z: wz, scale: 0.8 + rand() * 0.5, rotY: rand() * 6.28, tone: rand() })
-      }
-    }
-  }
-  return out
-}
-
 export function Vegetation() {
   const quality = useWorld((s) => s.quality)
   const density = QUALITY_PROFILES[quality].density
@@ -132,7 +112,6 @@ export function Vegetation() {
       shrub: foliageBlob(301),
       tuft: bladeTuft(9, 0.45, 0.9, 11, '#6f6a3c', '#c9c48a'),
       reed: bladeTuft(9, 1.7, 0.35, 12, '#5d6b34', '#b6b46c', '#6b4a2b'),
-      crop: bladeTuft(6, 0.4, 0.6, 13, '#4f6a2c', '#93a85a'),
       rock: rockGeometry(),
       trunk,
       canopy: mergeGeometries(canopyParts)!,
@@ -154,7 +133,6 @@ export function Vegetation() {
       shoreRocks: scatter(n(90), 'shore', 104, [0.12, 0.35]),
       rocks: scatter(n(90), 'open', 105, [0.15, 0.5]),
       trees: [...scatter(n(14), 'shore', 106, [0.9, 1.3]), ...scatter(n(16), 'open', 107, [0.8, 1.2])],
-      crops: gardenCrops(),
     }
   }, [density])
 
@@ -165,7 +143,6 @@ export function Vegetation() {
       <InstancedSet items={sets.reeds} geometry={assets.reed} material={assets.plant} palette={['#ffffff', '#efe6c4', '#d8dcb0']} shadows={false} />
       <InstancedSet items={sets.shoreRocks} geometry={assets.rock} material={assets.stone} palette={['#b5ab98', '#9d9584', '#c4baa5']} yOffset={0.05} />
       <InstancedSet items={sets.rocks} geometry={assets.rock} material={assets.stone} palette={['#b9ae99', '#a59b88', '#cdbfa6']} yOffset={0.05} />
-      <InstancedSet items={sets.crops} geometry={assets.crop} material={assets.plant} palette={['#ffffff', '#e8efd0']} shadows={false} />
       <InstancedSet items={sets.trees} geometry={assets.trunk} material={assets.solid} palette={['#5b4330', '#6a4e36']} />
       <InstancedSet items={sets.trees} geometry={assets.canopy} material={assets.solid} palette={['#6d7d44', '#7c8a50', '#5f7040', '#889457']} />
     </group>

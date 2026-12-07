@@ -10,12 +10,12 @@ import { clampToWorld } from '../../utils/terrain'
 
 /** Pull the camera back on narrow (portrait) screens so the view still fits. */
 function fitView(view: CameraView, aspect: number, isHome: boolean): CameraView {
-  const factor = isHome ? Math.min(1.95, Math.max(1, 1.45 / aspect)) : Math.min(1.7, Math.max(1, 1.1 / aspect))
+  const factor = isHome ? Math.min(2.05, Math.max(1, 1.4 / aspect)) : Math.min(1.7, Math.max(1, 1.1 / aspect))
   if (factor === 1) return view
   // On portrait screens the overview is nudged east and south so the river edge
   // stays in frame and the board sits in the middle of the free screen space.
   const portrait = isHome ? Math.min(1, Math.max(0, (1.2 - aspect) / 0.6)) : 0
-  const [tx, ty, tz] = [view.target[0] + portrait * 4.5, view.target[1], view.target[2] + portrait * 6]
+  const [tx, ty, tz] = [view.target[0] + portrait * 8.2, view.target[1], view.target[2] + portrait * 3]
   const [px, py, pz] = view.position
   const [ox, oz] = [px - view.target[0], pz - view.target[2]]
   return { target: [tx, ty, tz], position: [tx + ox * factor, ty + (py - ty) * factor, tz + oz * factor] }

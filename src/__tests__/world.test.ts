@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { LOCATIONS } from '../data/locations'
+import { COMPOUNDS } from '../data/layout'
+import { LOCATION_BY_ID, LOCATIONS } from '../data/locations'
 import { scatter } from '../utils/scatter'
 import { RIVER, riverCenterX, terrainHeight, WORLD } from '../utils/terrain'
 
@@ -29,6 +30,40 @@ describe('locations', () => {
         const overlap = dx < b[i].footprint[0] + b[j].footprint[0] && dz < b[i].footprint[1] + b[j].footprint[1]
         expect(overlap, `${b[i].id} × ${b[j].id}`).toBe(false)
       }
+  })
+})
+
+describe('compounds', () => {
+  it('do not overlap one another and stay on the board', () => {
+    for (let i = 0; i < COMPOUNDS.length; i++) {
+      const a = COMPOUNDS[i]
+      expect(a.center[0] - a.size[0] / 2).toBeGreaterThan(WORLD.minX)
+      expect(a.center[0] + a.size[0] / 2).toBeLessThan(RIVER.width / -2 + riverCenterX(a.center[1]))
+      for (let j = i + 1; j < COMPOUNDS.length; j++) {
+        const b = COMPOUNDS[j]
+        const overlap =
+          Math.abs(a.center[0] - b.center[0]) * 2 < a.size[0] + b.size[0] && Math.abs(a.center[1] - b.center[1]) * 2 < a.size[1] + b.size[1]
+        expect(overlap, `${a.id} × ${b.id}`).toBe(false)
+      }
+    }
+  })
+
+  it('have gates that fit inside their walls', () => {
+    for (const c of COMPOUNDS) {
+      expect(c.gates.length).toBeGreaterThan(0)
+      for (const g of c.gates) {
+        const len = g.side === 'n' || g.side === 's' ? c.size[0] : c.size[1]
+        expect(Math.abs(g.at) + g.width / 2 + 0.6, c.id).toBeLessThan(len / 2)
+      }
+    }
+  })
+
+  it('match the compound of every walled location', () => {
+    for (const c of COMPOUNDS.filter((c) => c.id in LOCATION_BY_ID)) {
+      const loc = LOCATION_BY_ID[c.id as keyof typeof LOCATION_BY_ID]
+      expect(loc.position).toEqual(c.center)
+      expect(loc.footprint).toEqual(c.size)
+    }
   })
 })
 
