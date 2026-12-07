@@ -51,28 +51,27 @@ function block(b: Builder, r: { x0: number; x1: number; z0: number; z1: number; 
   b.box('brickDark', [cx, r.h * 0.55, cz], [w + 0.06, 0.1, d + 0.06], { bevel: 0.02 })
 }
 
-function dome(b: Builder, x: number, z: number, y: number, r: number, vents: number, seed: number) {
-  // Drum, dome shell and a lantern-less crown ring.
+function dome(b: Builder, x: number, z: number, y: number, r: number, ring: number, seed: number) {
+  // Brick drum, then a lime-plastered shell (pale, as on the reference model).
   b.cylinder('brickDark', [x, y - 0.18, z], r + 0.12, r + 0.18, 0.36, { segments: 28 })
-  b.sphere('brick', [x, y, z], r, { scale: [1, DOME_SQUASH, 1], widthSegments: 32, heightSegments: 14 })
-  b.cylinder('brickDark', [x, y + r * DOME_SQUASH - 0.03, z], 0.34, 0.42, 0.12, { segments: 16 })
-  // Circular steam vents with raised brick rims, in two staggered rings.
-  for (let i = 0; i < vents; i++) {
-    const ring = i % 2
-    const elev = (ring ? 62 : 44) * (Math.PI / 180)
-    const az = (i / vents) * Math.PI * 2 + seed
+  b.sphere('domePlaster', [x, y, z], r, { scale: [1, DOME_SQUASH, 1], widthSegments: 32, heightSegments: 14 })
+  // Light/steam holes: one at the crown and a ring around it, with a second
+  // looser ring lower down — the pierced-dome pattern of Central Asian baths.
+  const hole = (elevDeg: number, az: number, size: number) => {
+    const elev = (elevDeg * Math.PI) / 180
     const nx = Math.cos(elev) * Math.cos(az)
     const ny = Math.sin(elev)
     const nz = Math.cos(elev) * Math.sin(az)
+    const n = new THREE.Vector3(nx, ny / DOME_SQUASH, nz).normalize()
+    const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), n)
     const px = x + nx * r
     const py = y + ny * r * DOME_SQUASH
     const pz = z + nz * r
-    // Orient a Y-up cylinder along the ellipsoid's surface normal.
-    const n = new THREE.Vector3(nx, ny / DOME_SQUASH, nz).normalize()
-    const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), n)
-    b.cylinder('brickDark', [px, py, pz], 0.2, 0.24, 0.12, { rot: q, segments: 12 })
-    b.cylinder('void', [px + n.x * 0.03, py + n.y * 0.03, pz + n.z * 0.03], 0.13, 0.13, 0.12, { rot: q, segments: 12 })
+    b.cylinder('domePlaster', [px, py, pz], size + 0.06, size + 0.09, 0.08, { rot: q, segments: 12 })
+    b.cylinder('void', [px + n.x * 0.02, py + n.y * 0.02, pz + n.z * 0.02], size, size, 0.09, { rot: q, segments: 12 })
   }
+  hole(90, 0, 0.2)
+  for (let i = 0; i < ring; i++) hole(58, (i / ring) * Math.PI * 2 + seed, 0.17)
 }
 
 export function buildBathhouseStructure(b: Builder) {
