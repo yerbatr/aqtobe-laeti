@@ -4,6 +4,7 @@
 
 <br />
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Cloudflare%20Workers-F38020?style=flat-square&logo=cloudflare&logoColor=white)](https://aqtobe-laeti.erbatyrnursultan.workers.dev/)
 [![CI](https://github.com/yerbatr/aqtobe-laeti/actions/workflows/ci.yml/badge.svg)](https://github.com/yerbatr/aqtobe-laeti/actions/workflows/ci.yml)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![React](https://img.shields.io/badge/React-18-149ECA?style=flat-square&logo=react&logoColor=white)
@@ -13,7 +14,7 @@
 
 **An interactive 3D browser diorama of the medieval Aktobe-Laeti settlement (Ақтөбе-Лаэти / Актобе-Лаэти) on the Zhaiyq (Ural) river — built completely procedurally in code with zero external assets.**
 
-[About](#about-the-project) · [Locations](#the-seven-locations) · [How It Works](#how-it-works) · [Run Locally](#getting-started) · [Controls](#controls--shortcuts) · [Historical Note](#historical-note)
+**[Explore Live Demo ↗](https://aqtobe-laeti.erbatyrnursultan.workers.dev/)** · [About](#about-the-project) · [Locations](#the-seven-locations) · [How It Works](#how-it-works) · [Run Locally](#getting-started) · [Controls](#controls--shortcuts) · [Historical Note](#historical-note)
 
 </div>
 
@@ -126,7 +127,7 @@ npm run dev
 | `npm run build` | Type-check and build production bundle into `dist/` |
 | `npm run preview` | Preview the production `dist/` bundle locally |
 
-Because [vite.config.ts](vite.config.ts) uses `base: './'`, the built `dist/` folder can be hosted directly on any static host or subpath (GitHub Pages, Cloudflare Pages, Netlify, or a local server) without server-side configuration.
+Because [vite.config.ts](vite.config.ts) uses `base: './'`, the built `dist/` folder can be hosted directly on any static host or subpath (such as the [Cloudflare Workers deployment](https://aqtobe-laeti.erbatyrnursultan.workers.dev/), Cloudflare Pages, GitHub Pages, or Netlify) without server-side configuration.
 
 ---
 
