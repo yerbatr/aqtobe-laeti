@@ -1,9 +1,9 @@
-import type { ThreeEvent } from '@react-three/fiber'
-import { useFrame } from '@react-three/fiber'
-import { useMemo, useRef, type ReactNode } from 'react'
+import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
+import { useEffect, useMemo, useRef, type ReactNode } from 'react'
 import * as THREE from 'three'
 import type { LocationDef } from '../../data/locations'
 import { useWorld } from '../../store/worldStore'
+import { QUALITY_PROFILES, prefersReducedMotion } from '../../utils/performance'
 import { nearestDetail } from '../../utils/picking'
 import { terrainHeight } from '../../utils/terrain'
 
@@ -48,16 +48,38 @@ function outlineGeometry(w: number, d: number) {
 export function Selectable({ loc, children, hitHeight = 4, ring: showRing = true }: { loc: LocationDef; children: ReactNode; hitHeight?: number; ring?: boolean }) {
   const select = useWorld((s) => s.select)
   const setHovered = useWorld((s) => s.setHovered)
+  const invalidate = useThree((s) => s.invalidate)
   const ring = useRef<THREE.Mesh>(null)
   const material = useMemo(() => ringMaterial.clone(), [])
   const outline = useMemo(() => outlineGeometry(loc.footprint[0] + 1.2, loc.footprint[1] + 1.2), [loc.footprint])
   const [x, z] = loc.position
   const y = loc.id === 'river' ? 0 : terrainHeight(x, z)
 
-  useFrame(({ clock }) => {
-    const { hoveredId, selectedId } = useWorld.getState()
-    const target = selectedId === loc.id ? 0.55 + 0.2 * Math.sin(clock.elapsedTime * 2.4) : hoveredId === loc.id ? 0.45 : 0
-    material.opacity += (target - material.opacity) * 0.15
+  useEffect(() => () => material.dispose(), [material])
+  useEffect(() => () => outline.dispose(), [outline])
+  useEffect(() => {
+    const unsub = useWorld.subscribe((s, prev) => {
+      if (s.selectedId !== prev.selectedId || s.hoveredId !== prev.hoveredId || s.quality !== prev.quality) invalidate()
+    })
+    return () => {
+      unsub()
+      if (useWorld.getState().hoveredId === loc.id) document.body.style.cursor = ''
+    }
+  }, [invalidate, loc.id])
+
+  useFrame(({ clock }, delta) => {
+    const { hoveredId, selectedId, quality } = useWorld.getState()
+    const reduced = prefersReducedMotion()
+    const shouldPulse = selectedId === loc.id && QUALITY_PROFILES[quality].animate && !reduced
+    const target = selectedId === loc.id ? (shouldPulse ? 0.55 + 0.2 * Math.sin(clock.elapsedTime * 2.4) : 0.65) : hoveredId === loc.id ? 0.45 : 0
+    if (Math.abs(target - material.opacity) > 0.004) {
+      const k = reduced ? 1 : 1 - Math.exp(-Math.min(delta, 0.1) * 10)
+      material.opacity += (target - material.opacity) * k
+      invalidate()
+    } else if (material.opacity !== target) {
+      material.opacity = target
+      invalidate()
+    }
     if (ring.current) ring.current.visible = material.opacity > 0.01
   })
 

@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
 import { detailWorldPosition, LOCATION_BY_ID, LOCATIONS } from '../data/locations'
 import { nearestDetail } from '../utils/picking'
+import { terrainHeight } from '../utils/terrain'
 
 /** A ray from a camera-like point above and in front of `target`, aimed at it. */
 function rayTo(target: THREE.Vector3, from = new THREE.Vector3(6, 14, 16)) {
@@ -25,5 +26,12 @@ describe('clicking a detail of an open location', () => {
     const bath = LOCATION_BY_ID.bathhouse
     const far = new THREE.Vector3(bath.position[0] - 8, 0, bath.position[1] + 7)
     expect(nearestDetail(bath, rayTo(far))).toBeNull()
+  })
+
+  it('includes terrain elevation in detailWorldPosition for non-river locations', () => {
+    const pottery = LOCATION_BY_ID.pottery
+    const kiln = pottery.details.find((d) => d.id === 'kiln')!
+    const pos = detailWorldPosition(pottery, kiln)
+    expect(pos[1]).toBeCloseTo(kiln.anchor[1] + terrainHeight(pottery.position[0], pottery.position[1]), 6)
   })
 })

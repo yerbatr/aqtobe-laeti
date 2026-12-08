@@ -1,3 +1,5 @@
+import { terrainHeight } from '../utils/terrain'
+
 export type LocationId = 'bathhouse' | 'blacksmith' | 'jewelry' | 'pottery' | 'residence' | 'courtyard' | 'river'
 export type Vec3 = [number, number, number]
 
@@ -205,5 +207,7 @@ export const LOCATION_BY_ID = Object.fromEntries(LOCATIONS.map((l) => [l.id, l])
 export const HOME_VIEW: CameraView = orbitView([-6.4, 0, 0.8], 97, 3, 44)
 
 export function detailWorldPosition(loc: LocationDef, d: LocationDetail): Vec3 {
-  return at(loc.id, loc.position, d.anchor)
+  const [x, y, z] = at(loc.id, loc.position, d.anchor)
+  const groundY = loc.id === 'river' ? 0 : terrainHeight(loc.position[0], loc.position[1])
+  return [x, groundY + y, z]
 }

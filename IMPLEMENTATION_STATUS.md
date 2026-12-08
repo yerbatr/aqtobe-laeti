@@ -22,10 +22,10 @@ _Last updated: 2026-12-07 (MVP v0.2.0)_
 - [x] Translations: Kazakh, Russian and English. All text lives in dictionaries, and `<html lang>` follows the selected language
 - [x] Guided tour: 7 stops, autoplay with pause, previous/next, a progress bar and dots, keyboard arrows
 - [x] Navigator with a live minimap showing the camera position, a labels toggle, a quality selector (low/medium/high), and an About panel with the reconstruction disclaimer
-- [x] Resilience: loading screen with progress, WebGL detection and fallback message, error boundary, reduced-motion support
-- [x] Responsive layout: on phones the navigator becomes a drawer and the panel a bottom sheet (under 50% of the height), and the camera lifts the focused building above the sheet
-- [x] Accessibility: keyboard-operable menus and dialogs, `Esc` to close, focus outlines, ARIA labels
-- [x] Verification: `npm run build` passes, 32 unit tests pass, and scripted browser checks cover desktop 1440×900 and iPhone 13 (selection, panels, tour, language, settings, about, no runtime errors)
+- [x] Resilience: loading screen with progress, WebGL detection and context-loss recovery, error boundary, reduced-motion support, GPU resource disposal
+- [x] Responsive layout: on phones the navigator becomes a drawer and the panel a collapsible bottom sheet (under 50% of the height), and the camera lifts the focused building above the sheet
+- [x] Accessibility & navigation: keyboard-operable menus, minimap pins and dialogs, `1`–`7` / `0` / `L` / `Esc` shortcuts, `inert` modal isolation, focus outlines, ARIA labels, and `#location` / `#location/detail` URL deep links
+- [x] Verification: `npm run typecheck`, `npm run test`, and `npm run build` pass
 
 ## Known limitations
 
@@ -33,7 +33,6 @@ _Last updated: 2026-12-07 (MVP v0.2.0)_
 - Visual references are generated concept art, not survey drawings.
 - Figures are simple static miniatures (no animation), as on a physical museum model.
 - Interiors are open-front cutaways. Visitors cannot walk inside, and there is no first-person mode.
-- There are no people or animals.
 - Water and smoke are stylised: there are no reflections or refraction, and the smoke is sprite-based.
 - Software-rendered or very old GPUs may need the "low" quality setting. The first load generates the textures and geometry, which takes about 1–2 s on a mid-range laptop.
 - The three.js bundle is about 180 kB gzipped, and code splitting beyond the vendor chunks is not done.
@@ -44,6 +43,6 @@ _Last updated: 2026-12-07 (MVP v0.2.0)_
 1. Content review with historians and archaeologists, then update `src/data/locationContent.ts` and the proportions in `src/models/*`.
 2. Optional glTF export or import pipeline, so artists can replace or refine individual buildings in Blender.
 3. Audio: ambient steppe, river and workshop sounds behind a mute toggle.
-4. Deep links (`#bathhouse`) and a share button for each location.
-5. Small human figures to show scale, and seasonal or time-of-day lighting presets.
+4. Time-of-day or seasonal lighting presets.
+5. Offload procedural texture synthesis to a Web Worker to cut initial main-thread blocking.
 6. Automated visual-regression screenshots in CI (Playwright), and a Lighthouse budget for mobile.

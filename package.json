@@ -2,6 +2,24 @@
   "name": "aktobe-laeti-virtual-world",
   "private": true,
   "version": "0.2.0",
+  "description": "Interactive procedural 3D museum diorama of the medieval Aktobe-Laeti settlement along the Zhaiyq (Ural) river.",
+  "license": "MIT",
+  "author": "yerbatyr",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yerbatr/aqtobe-laeti.git"
+  },
+  "homepage": "https://github.com/yerbatr/aqtobe-laeti#readme",
+  "keywords": [
+    "threejs",
+    "react-three-fiber",
+    "webgl",
+    "procedural-generation",
+    "kazakhstan",
+    "medieval-history",
+    "museum-diorama",
+    "typescript"
+  ],
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",

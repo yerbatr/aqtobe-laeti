@@ -23,6 +23,7 @@ export function TopBar() {
         <LanguageSwitcher />
         <button
           type="button"
+          data-settings-toggle
           className={`icon-btn${dialog === 'settings' ? ' is-active' : ''}`}
           aria-label={t.settings}
           title={t.settings}

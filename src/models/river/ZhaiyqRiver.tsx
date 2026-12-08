@@ -54,12 +54,23 @@ function buildLanding(b: Builder, origin: [number, number]) {
     const x = x0 + 0.15 + i * 0.3
     b.box(i % 3 === 1 ? 'timberDark' : 'timber', [x, deckY, 1.5 + ((i * 37) % 7) * 0.01], [0.27, 0.06, 1.7], { bevel: 0.01, grain: 'z' })
   }
-  // Moored dugout boat with thwarts and an oar.
-  const boat = new THREE.SphereGeometry(1, 16, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2)
+  // Moored dugout boat with solid thick-walled hull, floorboard, thwarts and an oar.
+  const boatPts = [
+    [0, -0.95],
+    [0.48, -0.88],
+    [0.82, -0.68],
+    [0.97, -0.35],
+    [1.0, 0],
+    [0.86, 0],
+    [0.83, -0.12],
+    [0.68, -0.2],
+    [0.35, -0.22],
+    [0, -0.22],
+  ].map(([r, y]) => new THREE.Vector2(r, y))
+  const boat = new THREE.LatheGeometry(boatPts, 18)
   b.add('timber', boat, [2.4, RIVER.waterLevel + 0.14, 3.35], 0.04, [0.55, 0.42, 2.3])
-  // Hull floor seen from above (the open hemisphere would otherwise be see-through).
-  b.add('timberDark', new THREE.CylinderGeometry(1, 1, 0.04, 16), [2.4, RIVER.waterLevel + 0.08, 3.35], 0.04, [0.5, 1, 2.2])
-  for (const z of [-0.6, 0.7]) b.box('timber', [2.4 + z * 0.04, RIVER.waterLevel + 0.12, 3.35 + z], [0.9, 0.05, 0.2], { rot: 0.04, grain: 'x' })
+  b.add('timberDark', new THREE.CylinderGeometry(1, 1, 0.025, 16), [2.4, RIVER.waterLevel + 0.055, 3.35], 0.04, [0.38, 1, 1.5])
+  for (const z of [-0.6, 0.7]) b.box('timber', [2.4 + z * 0.04, RIVER.waterLevel + 0.11, 3.35 + z], [0.88, 0.05, 0.2], { rot: 0.04, grain: 'x' })
   b.beam('timber', [1.9, RIVER.waterLevel + 0.2, 2.8], [3.0, RIVER.waterLevel + 0.15, 5.0], 0.035)
   b.beam('leather', [3.3, deckY + 0.2, 2.3], [2.5, RIVER.waterLevel + 0.18, 2.6], 0.015, 4)
   // Net-drying rack and baskets on the bank.

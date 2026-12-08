@@ -1,4 +1,5 @@
 import { Rotate3D, Tag } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { useT } from '../../app/i18n'
 import { useWorld } from '../../store/worldStore'
 import { isCoarsePointer } from '../../utils/performance'
@@ -11,6 +12,16 @@ export function ControlDock() {
   const labels = useWorld((s) => s.labels)
   const toggleLabels = useWorld((s) => s.toggleLabels)
   const tourActive = useWorld((s) => s.tour.active)
+  const [coarse, setCoarse] = useState(isCoarsePointer)
+
+  useEffect(() => {
+    const mq = window.matchMedia?.('(pointer: coarse)')
+    if (!mq) return
+    const sync = () => setCoarse(mq.matches)
+    mq.addEventListener('change', sync)
+    return () => mq.removeEventListener('change', sync)
+  }, [])
+
   return (
     <div className={`dock${tourActive ? ' is-touring' : ''}`}>
       <div className="dock-row">
@@ -22,7 +33,7 @@ export function ControlDock() {
         </button>
         <TourControls />
       </div>
-      <p className="hint">{isCoarsePointer() ? t.hintTouch : t.hintDesktop}</p>
+      <p className="hint">{coarse ? t.hintTouch : t.hintDesktop}</p>
     </div>
   )
 }

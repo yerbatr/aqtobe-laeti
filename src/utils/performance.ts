@@ -18,7 +18,7 @@ export interface QualityProfile {
 export const QUALITY_PROFILES: Record<Quality, QualityProfile> = {
   low: { dpr: [0.75, 1], shadows: false, shadowMapSize: 512, density: 0.4, animate: false, fireLights: false, antialias: false, tiltShift: false },
   medium: { dpr: [1, 1.5], shadows: true, shadowMapSize: 1024, density: 0.7, animate: true, fireLights: true, antialias: true, tiltShift: false },
-  high: { dpr: [1, 2], shadows: true, shadowMapSize: 2048, density: 1, animate: true, fireLights: true, antialias: true, tiltShift: true },
+  high: { dpr: [1, 1.5], shadows: true, shadowMapSize: 2048, density: 1, animate: true, fireLights: true, antialias: true, tiltShift: true },
 }
 
 export function prefersReducedMotion() {

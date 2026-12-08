@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react'
+import { useT } from '../../app/i18n'
 import { COMPOUNDS, PATHS } from '../../data/layout'
 import { LOCATION_CONTENT } from '../../data/locationContent'
 import { LOCATION_BY_ID, LOCATIONS } from '../../data/locations'
@@ -8,6 +9,7 @@ import { RIVER, riverCenterX, WORLD } from '../../utils/terrain'
 
 /** Top-down town plan. The camera indicator is moved via refs, not React state. */
 export function MiniMap() {
+  const t = useT()
   const lang = useWorld((s) => s.lang)
   const selectedId = useWorld((s) => s.selectedId)
   const select = useWorld((s) => s.select)
@@ -25,10 +27,12 @@ export function MiniMap() {
   }, [])
 
   useEffect(() => {
+    const mq = window.matchMedia?.('(max-width: 860px)')
+    let hidden = mq?.matches ?? false
     let raf = 0
     let seen = -1
     const tick = () => {
-      if (cameraTelemetry.version !== seen && cam.current) {
+      if (!hidden && cameraTelemetry.version !== seen && cam.current) {
         seen = cameraTelemetry.version
         const { x, z, tx, tz } = cameraTelemetry
         const angle = (Math.atan2(tz - z, tx - x) * 180) / Math.PI
@@ -36,15 +40,24 @@ export function MiniMap() {
         const cz = Math.max(WORLD.minZ, Math.min(WORLD.maxZ, z))
         cam.current.setAttribute('transform', `translate(${cx.toFixed(2)} ${cz.toFixed(2)}) rotate(${angle.toFixed(1)})`)
       }
-      raf = requestAnimationFrame(tick)
+      if (!hidden) raf = requestAnimationFrame(tick)
     }
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
+    const syncVisibility = () => {
+      hidden = mq?.matches ?? false
+      cancelAnimationFrame(raf)
+      if (!hidden) raf = requestAnimationFrame(tick)
+    }
+    mq?.addEventListener('change', syncVisibility)
+    if (!hidden) raf = requestAnimationFrame(tick)
+    return () => {
+      cancelAnimationFrame(raf)
+      mq?.removeEventListener('change', syncVisibility)
+    }
   }, [])
 
   const vb = `${WORLD.minX} ${WORLD.minZ} ${WORLD.maxX - WORLD.minX} ${WORLD.maxZ - WORLD.minZ}`
   return (
-    <svg className="minimap" viewBox={vb} role="img" aria-hidden="false">
+    <svg className="minimap" viewBox={vb} role="group" aria-label={t.map}>
       <rect x={WORLD.minX} y={WORLD.minZ} width={WORLD.maxX - WORLD.minX} height={WORLD.maxZ - WORLD.minZ} className="mm-ground" rx="1.5" />
       <polygon points={river} className="mm-river" />
       {PATHS.map((p, i) => (
@@ -63,7 +76,7 @@ export function MiniMap() {
           className={`mm-building${selectedId === l.id ? ' is-active' : ''}`}
         />
       ))}
-      <g ref={cam} className="mm-camera">
+      <g ref={cam} className="mm-camera" aria-hidden="true">
         <path d="M 0 0 L -4 -5.5 A 7 7 0 0 1 -4 5.5 Z" transform="rotate(180)" />
         <circle r="1.6" />
       </g>
@@ -73,8 +86,16 @@ export function MiniMap() {
           className={`mm-pin${selectedId === l.id ? ' is-active' : ''}`}
           transform={`translate(${l.position[0]} ${l.position[1]})`}
           onClick={() => select(l.id)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault()
+              select(l.id)
+            }
+          }}
+          tabIndex={0}
           role="button"
-          aria-label={LOCATION_CONTENT[l.id].name[lang]}
+          aria-pressed={selectedId === l.id}
+          aria-label={`${l.number}. ${LOCATION_CONTENT[l.id].name[lang]}`}
         >
           <circle r="3.4" />
           <text dy="1.35" textAnchor="middle">

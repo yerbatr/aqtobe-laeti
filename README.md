@@ -1,135 +1,160 @@
-# Aktobe-Laeti — virtual world (Ақтөбе-Лаэти / Актобе-Лаэти)
+<div align="center">
 
-An interactive 3D model of the medieval Aktobe-Laeti settlement that runs in the browser. Visitors explore a small diorama of the town: a domed bathhouse, three craft workshops, a house, an enclosed courtyard and the bank of the Zhaiyq (Ural) river. Each place has an exhibit panel in Kazakh, Russian or English.
+<img src="docs/banner.svg" alt="Aktobe-Laeti — Interactive 3D Medieval Settlement Diorama" width="100%" />
 
-> **Illustrative reconstruction.** The buildings, their sizes and the objects inside them are interpretive. They are based on generated concept art in `references/` and general regional building traditions, not on excavation plans. The site says this in its About panel. Check the content with a museum or academic advisor before treating any detail as fact.
+<br />
 
-Everything is procedural: the geometry, textures and environment lighting are generated in code at load time. No image, model or HDR file is downloaded, and no backend, API key or paid service is needed.
+[![CI](https://github.com/yerbatr/aqtobe-laeti/actions/workflows/ci.yml/badge.svg)](https://github.com/yerbatr/aqtobe-laeti/actions/workflows/ci.yml)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![React](https://img.shields.io/badge/React-18-149ECA?style=flat-square&logo=react&logoColor=white)
+![Three.js](https://img.shields.io/badge/Three.js-0.172-000000?style=flat-square&logo=threedotjs&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-6-646CFF?style=flat-square&logo=vite&logoColor=white)
+[![License: MIT](https://img.shields.io/badge/License-MIT-a44a2f?style=flat-square)](LICENSE)
 
-## Requirements
+**An interactive 3D browser diorama of the medieval Aktobe-Laeti settlement (Ақтөбе-Лаэти / Актобе-Лаэти) on the Zhaiyq (Ural) river — built completely procedurally in code with zero external assets.**
 
-- Node.js 20 or newer (tested with Node 22) and npm
-- A browser with WebGL 2 (current Chrome, Edge, Firefox or Safari, on desktop or mobile)
+[About](#about-the-project) · [Locations](#the-seven-locations) · [How It Works](#how-it-works) · [Run Locally](#getting-started) · [Controls](#controls--shortcuts) · [Historical Note](#historical-note)
 
-## Commands
+</div>
 
-Run these in the project folder.
+---
 
-Install dependencies:
+## About the Project
 
-```bash
-npm install
+This is an independent student side project built outside coursework to explore two things together: **procedural 3D graphics in the browser** and **digital cultural heritage**.
+
+Visitors can orbit a museum-style miniature diorama of medieval **Aktobe-Laeti** (13th–15th centuries), inspect seven distinct locations with cutaway roofs and detail callouts, follow a narrated guided tour, track their camera on a live top-down town plan, and switch seamlessly between **Kazakh (`ҚАЗ`)**, **Russian (`РУС`)**, and **English (`ENG`)**.
+
+Everything in the 3D scene—bricks, mudbrick courses, hand-moulded compound walls, timber grain, thatch bundles, pottery lathes, miniature figures, vegetation, water ripples, and studio lightformers—is synthesized procedurally at load time. There are no downloaded `.glb` models, external textures, HDR files, backend servers, or paid APIs.
+
+> [!NOTE]
+> **Illustrative reconstruction.** Building proportions, layouts, and interior objects are artistic interpretations guided by concept art (`references/`) and regional building traditions, not measured excavation plans. See the [Historical Note](#historical-note) below.
+
+---
+
+## Key Highlights
+
+- **Procedural Geometry & Draw-Call Batching** — A custom `Builder` (`src/utils/builder.ts`) projects metre-scale UVs and merges primitives by material key, keeping an entire workshop around 10–15 draw calls.
+- **On-the-Fly Canvas Textures** — Periodic fBm and integer-hash painters (`src/utils/textures.ts`) generate seamless colour and bump maps for fired brick, clay plaster, timber, thatch, woven textiles, cracked steppe earth, and river ripples.
+- **Cutaways & Detail Inspection** — Workshop roofs smoothly lift away when selected to reveal interior forges, wheels, kilns, and display shelves, with clickable callouts that frame specific features.
+- **Performance Profiles (`Low` / `Medium` / `High`)** — Scales DPR, shadow maps, instanced vegetation density (`InstancedMesh`), point lights, smoke/steam sprites, and tilt-shift blur; `Low` switches the canvas to `frameloop="demand"`.
+- **Zero-Re-Render Camera & Minimap** — Orbit transitions and live SVG minimap telemetry run through refs in `useFrame` so smooth camera flights never trigger React re-renders.
+- **Accessible & Mobile-Ready** — Keyboard navigation (`1`–`7`, `0`/`Home`, `L`, `←`/`→`, `Esc`), `inert` modal isolation, `#location/detail` URL deep links, and a collapsible bottom sheet on mobile screens that lifts the 3D focus point above the UI.
+
+---
+
+## The Seven Locations
+
+| # | Kazakh | Russian | English | Key Highlights | Deep Link |
+| :---: | --- | --- | --- | --- | --- |
+| **1** | Монша | Баня | **Bathhouse** *(Hero)* | Twin pierced domes with steam vents, tall chimney, pishtaq portal, cutaway bathing hall, open pool | `#bathhouse` |
+| **2** | Темір ұстаханасы | Кузнечная мастерская | **Blacksmith Workshop** | Stone-and-clay forge with animated embers, leather bellows, anvil on stump, tool rack | `#blacksmith` |
+| **3** | Зергер шеберханасы | Ювелирная мастерская | **Jewellery Workshop** | Open stall window, shaded cloth awning with pendants, display trays of rings and vessels | `#jewelry` |
+| **4** | Қыш шеберханасы | Гончарная мастерская | **Pottery Workshop** | Beehive clay kiln, potter's wheel, drying shelves, rows of jars and *khum* vessels | `#pottery` |
+| **5** | Тұрғын үй | Жилой дом | **Dwelling House** | Thick mud-brick walls, flat roof with parapet and beam ends, shaded porch, roof ladder | `#residence` |
+| **6** | Қоршалған аула | Огороженный двор | **Enclosed Courtyard** | Hand-moulded clay-block perimeter wall, double timber gate, canopy, *tandyr* oven, tree | `#courtyard` |
+| **7** | Жайық өзені | Река Жайык (Урал) | **Zhaiyq River** | Animated normal-mapped water channel, reed beds, timber landing, moored dugout boat | `#river` |
+
+---
+
+## How It Works
+
+```mermaid
+flowchart LR
+  Data["Data & i18n (locations, layout, kk/ru/en)"] --> Store["Zustand World Store + Hash Deep Links"]
+  Textures["Procedural Canvas Textures (fBm & Bump)"] --> Materials["Shared Material Registry"]
+  Parts["Shared Parts, Props & Figures"] --> Builder["Builder (Metre UVs + Merge by Material)"]
+  Materials --> Scene["R3F WorldCanvas, Lighting & Instanced Scatter"]
+  Builder --> Scene
+  Store --> Scene
+  Store --> UI["Museum Exhibit UI (Panel, Minimap, Guided Tour)"]
 ```
 
-Start the development server (prints a local URL, usually http://localhost:5173):
+<details>
+<summary><strong>Project Structure</strong> (click to expand)</summary>
 
-```bash
-npm run dev
-```
-
-Type-check and build the production bundle into `dist/`:
-
-```bash
-npm run build
-```
-
-Serve the built bundle locally (http://localhost:4173):
-
-```bash
-npm run preview
-```
-
-Run the unit tests:
-
-```bash
-npm run test
-```
-
-The build uses relative asset paths (`base: './'`), so `dist/` can be hosted from any static host or subfolder, such as GitHub Pages, Netlify or a museum intranet server.
-
-## Deployment
-
-The site is static: `npm run build` writes everything to `dist/`, with relative asset paths (`base: './'`). Any static host works without a server or API keys.
-
-### Cloudflare Pages
-
-Connect this GitHub repository to Cloudflare Pages and set the production branch to `main`, the build command to `npm run build`, and the output directory to `dist`. The project requires Node.js 20 or newer; set `NODE_VERSION` to `22` in the Cloudflare build environment if needed.
-
-`.github/workflows/ci.yml` remains enabled to run the unit tests and production build on pull requests and pushes to `main`.
-
-### Other static hosts
-
-Build:
-
-```bash
-npm ci
-```
-
-```bash
-npm run build
-```
-
-Then upload the contents of `dist/`. For Netlify, Vercel or Cloudflare Pages, set the build command to `npm run build` and the output directory to `dist`.
-
-### Before a public release
-
-- Have a specialist review the exhibit texts in `src/data/locationContent.ts` (see `IMPLEMENTATION_STATUS.md`).
-- Check the site on the devices visitors will use. On weak GPUs, the **Low** quality setting turns off shadows and animation.
-
-## Using the world
-
-| Action | Mouse / keyboard | Touch |
-| --- | --- | --- |
-| Orbit | Left-drag | One-finger drag |
-| Zoom | Mouse wheel | Pinch |
-| Pan | Right-drag (or Shift + drag) | Two-finger drag |
-| Select a place | Click a building, its numbered marker, or a navigator entry | Tap |
-| Focus a detail | "Take a closer look" button or a detail chip in the panel | Tap |
-| Back to overview | ✕ / "Back to the settlement" / "Overview" / `Esc` | Tap |
-| Guided tour | "Start guided tour"; `←` / `→` move between stops | Tour buttons |
-
-Other controls:
-
-- The top bar has the language switch (ҚАЗ / РУС / ENG), Settings (quality: low / medium / high; marker labels) and About.
-- On desktop the navigator with the town plan is on the left. On phones it opens from the list button.
-- Preferences (language, quality, labels) are saved in `localStorage`.
-
-## Project structure
-
-```
+```text
 src/
-  app/            App shell, keyboard handling, i18n hooks
+  app/            App shell, keyboard shortcuts, i18n hooks
   components/
     ui/           Loading screen, top bar, navigator + minimap, location panel,
                   tour controls, settings, about dialog, error boundary
-    world/        Canvas, lighting, camera rig, terrain, paths, vegetation,
-                  smoke, markers/callouts, selection wrapper, scene assembly
+    world/        Canvas + context-loss guard, lighting, camera rig, terrain,
+                  paths, instanced vegetation, smoke/steam, hotspots, selection
   data/           Locations + camera views, exhibit texts (kk/ru/en),
-                  UI dictionary, tour stops, town layout (paths, fillers)
+                  UI dictionary, guided tour stops, compound & street layout
   models/
-    shared/       Material registry, reusable parts (walls, arches, doors,
-                  roofs, posts), props (pots, benches, shelves…), fire, cutaways
+    shared/       Material registry, reusable parts (walls, arches, doors, roofs),
+                  props (pots, benches, shelves, tandyr, well), figures, cutaways
     bathhouse/ blacksmith/ jewelry/ pottery/ residence/ courtyard/ river/ filler/
-  store/          Zustand world state (selection, tour, camera requests, prefs)
-  utils/          Geometry builder (merge-by-material), procedural textures,
-                  terrain function, deterministic scatter, quality profiles
-  __tests__/      Vitest unit tests (content completeness, layout, terrain, scatter)
-docs/             Project brief, architecture, model specifications
-references/       Concept-art reference boards (not used as textures)
+  store/          Zustand world state + localStorage preferences + URL hash sync
+  utils/          Geometry Builder, procedural textures, terrain heightfield,
+                  deterministic scatter, ray picking, quality profiles
+  __tests__/      Vitest suites (content parity, layout bounds, picking, store)
+docs/             Banner, brief, architecture, model specs, status notes
+references/       Concept-art boards used for visual direction (not textures)
+tools/            Reference-likeness colour & layout homography scripts
 ```
 
-### How it is built
+</details>
 
-- **Geometry.** Each building is built from shared parts with a small `Builder` that merges all primitives of one material into one mesh. A whole workshop takes about 10–15 draw calls. Bricks, adobe courses, timber grain and thatch come from tileable procedural canvas textures (colour plus bump), projected in metres so the scale is the same everywhere.
-- **Layout.** Compound rectangles, gates, streets and the market stall live in `src/data/layout.ts`; the shared block-wall builder is `src/models/shared/compound.ts` and the miniature figures are in `src/models/shared/figures.ts`. Each module is authored around its own origin and placed inside its compound with an offset (`inner` in `src/data/locations.ts`).
-- **Instancing.** Shrubs, grass tufts, reeds, rocks, trees and garden crops use `InstancedMesh`. Placement is deterministic and avoids buildings, paths and the river.
-- **Camera.** Drei `OrbitControls` with damping. Focus moves are interpolated in `useFrame` through refs, so animation causes no React re-renders. Dragging cancels a transition.
-- **Cutaways.** Workshop roofs hide while a workshop is selected so the interior is visible. The bathhouse bathing room is permanently open at the front.
-- **Quality profiles.** Each profile sets pixel ratio, shadows, vegetation density, animation and fire lights. On "low" the scene renders on demand.
+---
 
-### Adding or editing content
+## Getting Started
 
-- Exhibit texts are in `src/data/locationContent.ts`, interface strings in `src/data/translations.ts`. Every language must have the same keys and list lengths, and the tests check this.
-- Compound positions, marker heights and camera views are in `src/data/locations.ts` and `src/data/layout.ts`. The tour order is in `src/data/tourStops.ts`.
+**Requirements:** Node.js `>= 20` (tested on Node 22) and a browser with WebGL 2.
 
-See `IMPLEMENTATION_STATUS.md` for what is done, known limitations and next steps.
+```bash
+# 1. Clone the repository
+git clone https://github.com/yerbatr/aqtobe-laeti.git
+cd aqtobe-laeti
+
+# 2. Install dependencies
+npm install
+
+# 3. Start the local development server (http://localhost:5173)
+npm run dev
+```
+
+### Useful Scripts
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start Vite dev server with hot reload |
+| `npm run typecheck` | Run TypeScript strict type checking (`tsc -b`) |
+| `npm run test` | Run Vitest unit tests (`src/__tests__/`) |
+| `npm run build` | Type-check and build production bundle into `dist/` |
+| `npm run preview` | Preview the production `dist/` bundle locally |
+
+Because [vite.config.ts](vite.config.ts) uses `base: './'`, the built `dist/` folder can be hosted directly on any static host or subpath (GitHub Pages, Cloudflare Pages, Netlify, or a local server) without server-side configuration.
+
+---
+
+## Controls & Shortcuts
+
+| Action | Desktop | Touch |
+| --- | --- | --- |
+| Orbit / Zoom / Pan | Left-drag · Scroll · Right-drag | One-finger · Pinch · Two-finger |
+| Jump to location 1–7 | Click building / marker / minimap, or keys `1`–`7` | Tap marker or location drawer |
+| Inspect a detail | Click detail chip or callout pin | Tap detail chip or callout pin |
+| Toggle marker labels | `L` or Settings / Dock button | Dock button |
+| Step guided tour | `←` / `→` arrows | Tour controls |
+| Return to overview | `Esc`, `0`, `Home`, or **Overview** button | Tap **Back** / **Overview** |
+
+---
+
+## Historical Note
+
+This diorama is an educational visual reconstruction prototype, not an academic archaeological survey. Specific dimensions, building arrangements, and everyday objects are interpretive assumptions informed by regional medieval architecture and the concept boards in `references/`. Exhibit descriptions avoid invented citations or unverified measurements and are meant to be reviewed with historians or museum specialists before any public museum deployment.
+
+---
+
+## Documentation & Contributing
+
+- [Technical Architecture](docs/TECHNICAL_ARCHITECTURE.md) · [Model Specifications](docs/MODEL_SPECIFICATIONS.md) · [Implementation Status](IMPLEMENTATION_STATUS.md)
+- Reference likeness measurement tools: [tools/reference-likeness/](tools/reference-likeness/README.md)
+- Feedback, bug reports, and historical or translation suggestions are warmly welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+Released under the [MIT License](LICENSE).

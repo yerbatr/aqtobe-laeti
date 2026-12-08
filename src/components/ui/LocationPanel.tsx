@@ -1,5 +1,5 @@
 import { ArrowLeft, Focus, X } from 'lucide-react'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useT } from '../../app/i18n'
 import { LOCATION_CONTENT } from '../../data/locationContent'
 import { LOCATION_BY_ID } from '../../data/locations'
@@ -17,10 +17,11 @@ export function LocationPanel() {
   const select = useWorld((s) => s.select)
   const focusDetail = useWorld((s) => s.focusDetail)
   const goHome = useWorld((s) => s.goHome)
-  const heading = useRef<HTMLHeadingElement>(null)
   const body = useRef<HTMLDivElement>(null)
+  const [collapsed, setCollapsed] = useState(false)
 
   useEffect(() => {
+    setCollapsed(false)
     body.current?.scrollTo({ top: 0 })
   }, [id])
 
@@ -30,8 +31,8 @@ export function LocationPanel() {
   const onTour = tour.active && TOUR_STOPS[tour.index]?.locationId === id
 
   return (
-    <article className="loc-panel panel" aria-labelledby="loc-panel-title">
-      <div className="panel-grip" aria-hidden />
+    <article className={`loc-panel panel${collapsed ? ' is-collapsed' : ''}`} aria-labelledby="loc-panel-title">
+      <button type="button" className="panel-grip" aria-expanded={!collapsed} aria-label={c.name[lang]} onClick={() => setCollapsed((v) => !v)} />
       <header className="loc-panel-head">
         <div className="kicker">
           <span className="kicker-num">{String(loc.number).padStart(2, '0')}</span>
@@ -44,7 +45,7 @@ export function LocationPanel() {
       </header>
       {/* Keyed by location so the text cross-fades when moving between places, while the panel stays put. */}
       <div className="loc-panel-body" ref={body} key={id}>
-        <h2 id="loc-panel-title" ref={heading} className="loc-title">
+        <h2 id="loc-panel-title" className="loc-title">
           {c.name[lang]}
         </h2>
         <dl className="names">

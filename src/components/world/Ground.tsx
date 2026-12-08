@@ -115,18 +115,21 @@ export function Ground() {
   const terrain = useMemo(buildTerrain, [])
   const skirt = useMemo(buildSkirt, [])
   const cuts = useMemo(buildRiverCuts, [])
-  const mats = useMemo(() => {
+  const { mats, wood } = useMemo(() => {
     // Polished timber sides, grain running horizontally like a display case.
-    const wood = tex.timber.map.clone()
-    wood.center.set(0.5, 0.5)
-    wood.rotation = Math.PI / 2
-    wood.repeat.set(0.6, 0.25)
+    const w = tex.timber.map.clone()
+    w.center.set(0.5, 0.5)
+    w.rotation = Math.PI / 2
+    w.repeat.set(0.6, 0.25)
     return {
-      ground: new THREE.MeshStandardMaterial({ map: tex.ground.map, bumpMap: tex.ground.bump, bumpScale: 1.4, vertexColors: true, roughness: 1 }),
-      skirt: new THREE.MeshStandardMaterial({ map: wood, color: '#a8754e', roughness: 0.55, side: THREE.DoubleSide }),
-      cut: new THREE.MeshStandardMaterial({ color: '#3d7570', roughness: 0.3, side: THREE.DoubleSide }),
-      frame: new THREE.MeshStandardMaterial({ color: '#4a3324', roughness: 0.55, metalness: 0.05 }),
-      rim: new THREE.MeshStandardMaterial({ map: wood, color: '#8a5a38', roughness: 0.5 }),
+      wood: w,
+      mats: {
+        ground: new THREE.MeshStandardMaterial({ map: tex.ground.map, bumpMap: tex.ground.bump, bumpScale: 1.4, vertexColors: true, roughness: 1 }),
+        skirt: new THREE.MeshStandardMaterial({ map: w, color: '#a8754e', roughness: 0.55, side: THREE.DoubleSide }),
+        cut: new THREE.MeshStandardMaterial({ color: '#3d7570', roughness: 0.3, side: THREE.DoubleSide }),
+        frame: new THREE.MeshStandardMaterial({ color: '#4a3324', roughness: 0.55, metalness: 0.05 }),
+        rim: new THREE.MeshStandardMaterial({ map: w, color: '#8a5a38', roughness: 0.5 }),
+      },
     }
   }, [tex])
   useEffect(
@@ -134,9 +137,10 @@ export function Ground() {
       terrain.dispose()
       skirt.dispose()
       cuts.dispose()
+      wood.dispose()
       Object.values(mats).forEach((m) => m.dispose())
     },
-    [terrain, skirt, cuts, mats],
+    [terrain, skirt, cuts, wood, mats],
   )
   const W = WORLD.maxX - WORLD.minX
   const D = WORLD.maxZ - WORLD.minZ

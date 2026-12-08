@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import * as THREE from 'three'
 import { Built, useBuilt } from '../shared/Built'
 import { getWaterMaterials } from '../shared/materials'
@@ -14,6 +14,13 @@ export function Bathhouse() {
   const water = getWaterMaterials().pool
   const poolGeo = useMemo(() => new THREE.PlaneGeometry(BATH.pool.w - 0.3, BATH.pool.d - 0.3).rotateX(-Math.PI / 2), [])
   const hotGeo = useMemo(() => new THREE.PlaneGeometry(1.25, 0.9).rotateX(-Math.PI / 2), [])
+  useEffect(
+    () => () => {
+      poolGeo.dispose()
+      hotGeo.dispose()
+    },
+    [poolGeo, hotGeo],
+  )
   const rcx = (BATH.room.x0 + BATH.room.x1) / 2
   return (
     <group>

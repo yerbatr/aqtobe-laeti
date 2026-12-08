@@ -40,6 +40,17 @@ export function CameraRig() {
   // Vertical view offset (px) that lifts the focus above the mobile bottom sheet.
   const offset = useRef(0)
 
+  useEffect(() => {
+    const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)')
+    if (!mq) return
+    const sync = () => {
+      reduced.current = mq.matches
+    }
+    sync()
+    mq.addEventListener('change', sync)
+    return () => mq.removeEventListener('change', sync)
+  }, [])
+
   // Initial placement.
   useEffect(() => {
     const v = fitView(HOME_VIEW, size.width / size.height, true)

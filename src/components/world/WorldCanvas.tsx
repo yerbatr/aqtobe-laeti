@@ -1,5 +1,5 @@
-import { Canvas, events as pointerEvents, type RootState } from '@react-three/fiber'
-import { Suspense } from 'react'
+import { Canvas, events as pointerEvents, useThree, type RootState } from '@react-three/fiber'
+import { Suspense, useEffect } from 'react'
 import * as THREE from 'three'
 import { useWorld } from '../../store/worldStore'
 import { QUALITY_PROFILES } from '../../utils/performance'
@@ -29,9 +29,28 @@ function overlaySafeEvents(store: Parameters<typeof pointerEvents>[0]) {
   }
 }
 
+function ContextGuard({ onLost, onRestored }: { onLost?: () => void; onRestored?: () => void }) {
+  const gl = useThree((s) => s.gl)
+  useEffect(() => {
+    const el = gl.domElement
+    const handleLost = (e: Event) => {
+      e.preventDefault()
+      onLost?.()
+    }
+    const handleRestored = () => onRestored?.()
+    el.addEventListener('webglcontextlost', handleLost)
+    el.addEventListener('webglcontextrestored', handleRestored)
+    return () => {
+      el.removeEventListener('webglcontextlost', handleLost)
+      el.removeEventListener('webglcontextrestored', handleRestored)
+    }
+  }, [gl, onLost, onRestored])
+  return null
+}
+
 export const SCENE_BACKGROUND = '#e8dcc5'
 
-export function WorldCanvas() {
+export function WorldCanvas({ onContextLost, onContextRestored }: { onContextLost?: () => void; onContextRestored?: () => void }) {
   const quality = useWorld((s) => s.quality)
   const profile = QUALITY_PROFILES[quality]
   return (
@@ -54,6 +73,7 @@ export function WorldCanvas() {
           <Settlement />
         </Suspense>
         <CameraRig />
+        <ContextGuard onLost={onContextLost} onRestored={onContextRestored} />
       </Canvas>
       {/* Screen-space tilt-shift: blurs the far and near edges like a macro photo of a model.
         Sits under the 3D markers and the UI and never takes pointer events. */}

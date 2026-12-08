@@ -59,9 +59,8 @@ export function DetailCallouts() {
     <>
       {loc.details.map((d) => {
         const p = detailWorldPosition(loc, d)
-        const y = (selectedId === 'river' ? 0 : terrainHeight(loc.position[0], loc.position[1])) + p[1]
         return (
-          <Html key={`${selectedId}-${d.id}`} position={[p[0], y, p[2]]} center zIndexRange={[29, 10]}>
+          <Html key={`${selectedId}-${d.id}`} position={p} center zIndexRange={[29, 10]}>
             <button type="button" className={`callout${activeDetail === d.id ? ' is-active' : ''}`} onClick={() => focusDetail(selectedId, d.id)}>
               <span className="callout-dot" aria-hidden />
               <span className="callout-text">{content.details[d.id]?.[lang] ?? d.id}</span>

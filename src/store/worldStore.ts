@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import type { LocationId } from '../data/locations'
+import { LOCATION_BY_ID, type LocationId } from '../data/locations'
 import { TOUR_STOPS } from '../data/tourStops'
 import type { Lang } from '../data/translations'
 import { LANGS } from '../data/translations'
@@ -73,16 +73,38 @@ function loadPrefs(): { lang: Lang; quality: Quality; labels: boolean } {
   }
 }
 
+export function parseLocationHash(hash: string): { id: LocationId; detailId?: string } | null {
+  const clean = hash.replace(/^#/, '').trim()
+  if (!clean) return null
+  const [rawId, rawDetail] = clean.split('/').map((s) => {
+    try {
+      return decodeURIComponent(s)
+    } catch {
+      return s
+    }
+  })
+  if (!(rawId in LOCATION_BY_ID)) return null
+  const loc = LOCATION_BY_ID[rawId as LocationId]
+  if (rawDetail && loc.details.some((d) => d.id === rawDetail)) return { id: loc.id, detailId: rawDetail }
+  return { id: loc.id }
+}
+
+export function formatLocationHash(id: LocationId | null, detailId: string | null): string {
+  if (!id) return ''
+  return detailId ? `#${id}/${detailId}` : `#${id}`
+}
+
 let seq = 0
 const next = () => ++seq
+const initialHash = typeof window !== 'undefined' ? parseLocationHash(window.location.hash) : null
 
 export const useWorld = create<WorldState>()((set, get) => ({
   ...loadPrefs(),
   entered: false,
   sceneReady: false,
-  selectedId: null,
+  selectedId: initialHash?.id ?? null,
   hoveredId: null,
-  activeDetail: null,
+  activeDetail: initialHash?.detailId ?? null,
   navigatorOpen: false,
   dialog: null,
   tour: { active: false, index: 0, playing: false },
@@ -91,7 +113,15 @@ export const useWorld = create<WorldState>()((set, get) => ({
   setLang: (lang) => set({ lang }),
   setQuality: (quality) => set({ quality }),
   toggleLabels: () => set((s) => ({ labels: !s.labels })),
-  enter: () => set({ entered: true, camera: { seq: next(), kind: 'home' } }),
+  enter: () => {
+    const { selectedId, activeDetail } = get()
+    const camera: CameraRequest = selectedId
+      ? activeDetail
+        ? { seq: next(), kind: 'detail', id: selectedId, detailId: activeDetail }
+        : { seq: next(), kind: 'location', id: selectedId }
+      : { seq: next(), kind: 'home' }
+    set({ entered: true, camera })
+  },
   setSceneReady: () => {
     if (!get().sceneReady) set({ sceneReady: true })
   },
@@ -163,10 +193,30 @@ export const useWorld = create<WorldState>()((set, get) => ({
 
 // Persist the visitor's preferences.
 useWorld.subscribe((s, prev) => {
-  if (s.lang === prev.lang && s.quality === prev.quality && s.labels === prev.labels) return
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ lang: s.lang, quality: s.quality, labels: s.labels }))
-  } catch {
-    /* storage unavailable (private mode) — preferences simply aren't remembered */
+  if (s.lang !== prev.lang || s.quality !== prev.quality || s.labels !== prev.labels) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ lang: s.lang, quality: s.quality, labels: s.labels }))
+    } catch {
+      /* storage unavailable (private mode) — preferences simply aren't remembered */
+    }
+  }
+  if (typeof window !== 'undefined' && (s.selectedId !== prev.selectedId || s.activeDetail !== prev.activeDetail)) {
+    const hash = formatLocationHash(s.selectedId, s.activeDetail)
+    if (window.location.hash !== hash) {
+      window.history.replaceState(null, '', hash || `${window.location.pathname}${window.location.search}`)
+    }
   }
 })
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('hashchange', () => {
+    const parsed = parseLocationHash(window.location.hash)
+    const s = useWorld.getState()
+    if (!parsed) {
+      if (s.selectedId !== null) s.goHome()
+      return
+    }
+    if (parsed.detailId) s.focusDetail(parsed.id, parsed.detailId)
+    else s.select(parsed.id)
+  })
+}
